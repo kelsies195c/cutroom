@@ -17,7 +17,7 @@ Voice: Kokoro-82M `af_heart`. Music: CC0 lofi bed ducked under the voice (see `v
 | 0:48–0:54 | Follow-up "make it 20 seconds" → 4 shots, 20.0 s. | Too long? Just say, make it twenty seconds. |
 | 0:54–1:02 | Sentence card "Like the screen? Save it as a *tool.*" → Save as tool, "Vertical teaser". | Like the screen? Save it as a tool. |
 | 1:02–1:08 | Second project (Haltigin interview): Tools → Run on this project → same screen, new footage. | It runs on your next video, with no model call at all. |
-| 1:08–1:13 | End card: Cutroom · Every request becomes its own editing tool · the Cutroom site · Built with OpenUI · Built on OpenCut (MIT) · Sample: NASA/Goddard (public domain). | Cutroom. Every request becomes its own editing tool. |
+| 1:08–1:13 | End card: Cutroom · Every request becomes its own editing tool · Built with OpenUI · Built on OpenCut (MIT) · Sample: NASA/Goddard (public domain). | Cutroom. Every request becomes its own editing tool. |
 
 ## Re-render
 

@@ -15,7 +15,7 @@ to a Tools sidebar so it runs on your next video, again with no model call.
 
 ## Try it
 
-**http://localhost:3000**
+The live link is added after the deploy (Amplify).
 
 A sample project opens on the first visit, so every surface works at once: a 3 min 48 s NASA interview with Jason
 Dworkin (OSIRIS-REx project scientist) with a precomputed transcript. It has real pauses between answers and two

@@ -15,6 +15,7 @@ applications:
           commands:
             # Amplify passes env vars to the build only; copy the server ones into .env.production so /api/ask sees them at runtime.
             - env | grep -E '^(OPENUI_|CUTROOM_)' >> .env.production || true
+            - echo "NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL:-https://$AWS_BRANCH.$AWS_APP_ID.amplifyapp.com}" >> .env.production
             - node node_modules/.bin/next build
       artifacts:
         baseDirectory: .next

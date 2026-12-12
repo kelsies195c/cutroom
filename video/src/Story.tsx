@@ -8,6 +8,9 @@
 import React from 'react';
 import {AbsoluteFill, Easing, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
+// The live address for the end card (e.g. the Amplify URL); empty hides the line.
+const SITE_URL = '';
+
 export const FPS = 30;
 export const W = 1920;
 export const H = 1080;
@@ -419,7 +422,7 @@ const Logo: React.FC<{B: Beat}> = ({B}) => {
 				<div style={{marginTop: 34}}>
 					<Words lines={['Every request becomes its own editing tool.']} starts={[a + 20]} end={b + 30} size={46} weight={500} stagger={2} />
 				</div>
-				<div style={{marginTop: 58, fontFamily: MONO, fontSize: 30, color: C.accent, ...blurInOut(f, a + 36, b + 30, {blur: 10})}}>the Cutroom site</div>
+				{SITE_URL ? <div style={{marginTop: 58, fontFamily: MONO, fontSize: 30, color: C.accent, ...blurInOut(f, a + 36, b + 30, {blur: 10})}}>{SITE_URL}</div> : null}
 				<div style={{marginTop: 26, fontFamily: MONO, fontSize: 20, color: C.muted, ...blurInOut(f, a + 46, b + 30, {blur: 10})}}>
 					Built with OpenUI · Built on OpenCut (MIT) · Sample: NASA/Goddard (public domain)
 				</div>

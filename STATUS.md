@@ -9,7 +9,7 @@ Working tree: clean · Last commit: see `git log` (2026-12-12)
 - Real WebGPU preview (Chrome + Vulkan); stale-frame bug fixed
 - typecheck 0 errors, vitest 27/27, `next build` without backend env
 ## Not working / mocked / missing
-- Not deployed: no Amplify app, no DNS for the Cutroom site
+- Not deployed: no Amplify app yet (the default amplifyapp.com address will be the link)
 - Best take on the sample has two versions of one point (short/long, answers to two related questions), not
   stumbled retakes of a single line; a raw recording with retakes would show it better
 - No demo video, X post or form yet
