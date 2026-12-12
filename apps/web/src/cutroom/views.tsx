@@ -427,7 +427,11 @@ export function PickView({ props, renderNode }: R) {
 				on || fallbackOn ? "ring-primary ring-2 ring-offset-2 ring-offset-background" : "hover:ring-border hover:ring-1",
 			)}
 		>
-			{(on || fallbackOn) && <span className="bg-primary text-primary-foreground absolute -top-2 right-2 z-10 rounded-sm px-1.5 text-[10px] font-semibold">{isArr ? "✓ Clip" : "Selected"}</span>}
+			{on || fallbackOn ? (
+				<span className="bg-primary text-primary-foreground absolute -top-2 right-2 z-10 rounded-sm px-1.5 text-[10px] font-semibold">{isArr ? "✓ Clip" : "Selected"}</span>
+			) : (
+				isArr && <span className="bg-background text-muted-foreground absolute -top-2 right-2 z-10 rounded-sm border px-1.5 text-[10px] font-semibold">+ Make clip</span>
+			)}
 			{renderNode(props.children)}
 		</div>
 	);
@@ -452,6 +456,17 @@ export function SortableListView({ props, renderNode }: R) {
 					<li
 						key={id}
 						draggable
+						tabIndex={0}
+						aria-label={`Shot ${pos + 1}. Alt+Up or Alt+Down to move`}
+						onKeyDown={(e) => {
+							if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+							e.preventDefault();
+							const to = pos + (e.key === "ArrowUp" ? -1 : 1);
+							if (to < 0 || to >= shown.length) return;
+							const next = [...shown];
+							[next[pos], next[to]] = [next[to], next[pos]];
+							field.setValue(next);
+						}}
 						onDragStart={(e) => {
 							setDrag(id);
 							e.dataTransfer.effectAllowed = "move";

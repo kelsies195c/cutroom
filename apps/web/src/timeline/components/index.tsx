@@ -208,8 +208,10 @@ export function Timeline() {
 
 	// Cutroom: when media first lands on an empty timeline, zoom so the whole timeline fits the view.
 	const prevDurationRef = useRef(timelineDuration);
+	const fittedRef = useRef(timelineDuration > 0);
 	useEffect(() => {
-		if (prevDurationRef.current === 0 && timelineDuration > 0 && tracksContainerWidth) {
+		if (!fittedRef.current && prevDurationRef.current === 0 && timelineDuration > 0 && tracksContainerWidth) {
+			fittedRef.current = true;
 			const seconds = timelineDuration / TICKS_PER_SECOND;
 			setZoomLevel(Math.max(minZoomLevel, (tracksContainerWidth * 0.92) / (seconds * BASE_TIMELINE_PIXELS_PER_SECOND)));
 		}

@@ -326,10 +326,12 @@ export function searchSegments(segs: Seg[], query: string, { limit = 6, pad = 0.
 		}
 		return sc;
 	});
+	// ponytail: relative cut-off drops synonym-only grazes ("wait" for "timer") when a direct hit exists
+	const floor = Math.max(...scores, 0) * 0.4;
 	const hits: Moment[] = [];
 	let cur: Moment | null = null;
 	segs.forEach((s, i) => {
-		if (scores[i] <= 0) return;
+		if (scores[i] <= 0 || scores[i] < floor) return;
 		if (cur && s.start - cur.end < 1.5) {
 			cur.end = s.end;
 			cur.score += scores[i];

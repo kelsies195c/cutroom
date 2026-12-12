@@ -45,6 +45,15 @@ titlesSec = Section("Titles", [TextList($titles, ch.titles, marks.timeLabels)])
 copy = Button("Copy for YouTube", @Copy(marks.text), "primary")
 out = Card([Text(marks.text, "mono"), copy], "Description")`,
 
+	`Request: "find the parts about pricing and cut them into clips" (cards with a hover player, the quote and the time; click a card to make it a clip; make all)
+root = Surface("Pricing moments", clips.summary, [found, grid, all])
+$picked = []
+m = Query("transcript.search", {query: "pricing", pick: [3, 7]}, {moments: [], ids: [], count: 0, summary: ""})
+clips = Query("edit.clips", {ids: $picked}, {count: 0, totalSec: 0, clips: [], summary: ""})
+found = Text(m.summary, "muted")
+grid = CardGrid(@Each(m.moments, "x", Pick(x.id, $picked, [Card([Player(x, null, "hover", x.timeLabel), Text(x.quote, "lead"), Tag(x.durationLabel)])])), 2)
+all = Button("Make all clips", @Set($picked, m.ids), "primary")`,
+
 	`Request: "make a 30-second vertical teaser" (storyboard cards that land on the timeline one by one, reorder by drag, trim each shot, length against the target, aspect switch)
 root = Surface("30-second teaser", sb.summary, [controls, length, board])
 $aspect = "9:16"
