@@ -60,7 +60,7 @@ export function StackView({ props, renderNode }: R) {
 
 export function RowView({ props, renderNode }: R) {
 	const align = { start: "items-start", center: "items-center", between: "items-center justify-between", stretch: "items-stretch" }[props.align as string] ?? "items-stretch";
-	return <div className={cn("flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-[140px]", align)}>{renderNode(props.children)}</div>;
+	return <div className={cn("flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-[140px] [&>.w-fit]:flex-none [&>.w-fit]:basis-auto", align)}>{renderNode(props.children)}</div>;
 }
 
 export function CardView({ props, renderNode }: R) {
@@ -127,7 +127,13 @@ export function TextView({ props }: R) {
 	const text = str(props.content);
 	if (props.tone === "mono")
 		return <pre className="bg-accent/60 max-h-56 overflow-auto rounded-sm p-2.5 font-mono text-xs leading-relaxed whitespace-pre-wrap">{text || " "}</pre>;
-	return <p className={cn("text-sm", props.tone === "muted" && "text-muted-foreground text-xs", props.tone === "lead" && "text-base font-medium")}>{text}</p>;
+	if (props.tone === "lead")
+		return (
+			<p title={text} className="line-clamp-3 text-sm leading-snug font-medium">
+				{text}
+			</p>
+		);
+	return <p className={cn("text-sm", props.tone === "muted" && "text-muted-foreground text-xs")}>{text}</p>;
 }
 
 const TONES: Record<string, string> = {
@@ -167,7 +173,7 @@ export function ButtonView({ props }: R) {
 			size="sm"
 			variant={variant}
 			disabled={streaming || busy}
-			className="w-fit"
+			className={cn("w-fit", props.variant === "primary" && "bg-primary text-primary-foreground hover:bg-primary/90")}
 			onClick={async () => {
 				setBusy(true);
 				try {
@@ -320,6 +326,7 @@ export function TextListView({ props }: R) {
 				<div key={i} className="flex items-center gap-2">
 					{labels[i] !== undefined && <span className="text-muted-foreground w-10 shrink-0 font-mono text-[11px] tabular-nums">{labels[i]}</span>}
 					<Input
+						containerClassName="flex-1"
 						className="h-7 text-sm"
 						value={local[i] ?? ""}
 						placeholder={`Chapter ${i + 1}`}

@@ -92,7 +92,7 @@ export function PlayerView({ props }: R) {
 				if (hoverMode && memberRef.current) stopMember(memberRef.current);
 			}}
 		>
-			<video ref={ref} src={`${url}#t=${clip.start.toFixed(2)}`} muted playsInline preload="metadata" className="aspect-video w-full object-contain" />
+			<video ref={ref} src={`${url}#t=${(clip.start + Math.min(0.6, (clip.end - clip.start) / 3)).toFixed(2)}`} muted playsInline preload="metadata" className="aspect-video max-h-64 w-full object-contain" />
 			<button
 				type="button"
 				onClick={toggle}
@@ -103,9 +103,8 @@ export function PlayerView({ props }: R) {
 					{playing ? "■" : "▶"}
 				</span>
 				<span className="min-w-0 flex-1 truncate font-medium">{typeof props.label === "string" ? props.label : clip.label ?? fmtTime(clip.start)}</span>
-				<span className="tabular-nums opacity-80">
-					{playing ? `${Math.max(0, t).toFixed(1)} / ` : ""}
-					{fmtSecs(dur)}
+				<span className="shrink-0 tabular-nums opacity-80">
+					{playing ? `${Math.max(0, t).toFixed(1)}s` : fmtSecs(dur)}
 				</span>
 			</button>
 			{playing && <div className="bg-primary absolute bottom-0 left-0 h-0.5" style={{ width: `${Math.min(100, (Math.max(0, t) / dur) * 100)}%` }} />}
@@ -329,10 +328,10 @@ export function TranscriptStripView({ props }: R) {
 						type="button"
 						title={`${fmtTime(s.tStart)} ${s.text}`}
 						onClick={() => host.seek(s.tStart)}
-						className="bg-background hover:bg-primary/10 absolute top-2 bottom-2 overflow-hidden rounded-sm border px-1 text-left text-[9px] leading-tight"
+						className="bg-background hover:bg-primary/10 absolute top-2 bottom-2 overflow-hidden rounded-sm border px-1 pt-0.5 text-left text-[10px] leading-snug"
 						style={{ left: `${(s.tStart / total) * 100}%`, width: `calc(${((s.tEnd - s.tStart) / total) * 100}% - 1px)` }}
 					>
-						{s.text}
+						{(s.tEnd - s.tStart) / total > 0.08 && <span className="line-clamp-4 break-words">{s.text}</span>}
 					</button>
 				))}
 				{shown.map((b, i) => (
