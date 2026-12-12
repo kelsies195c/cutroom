@@ -24,3 +24,39 @@ The archived upstream did not typecheck (13 errors from a half-finished refactor
 - `services/storage/migrations/runner.ts`, `v1-to-v2.ts`: `IndexedDBAdapter` takes an options object now.
 - `stickers/providers/index.ts`: registry `register` takes an options object.
 - Two upstream bun tests compared `MediaTime` with plain numbers.
+
+## Editor changes for Cutroom
+- `app/editor/[project_id]/page.tsx`: the right panel is Cutroom's `RightPanel` (Ask | Properties tabs; upstream's
+  Properties panel unchanged inside it) and may grow to 55%; removed the "OpenCut Beta" onboarding modal; the
+  degraded-renderer banner text says Cutroom.
+- `panels/layout.ts`: default sizes favour the Ask panel (tools 20, preview 45, right 35; main 62 / timeline 38).
+- `components/editor/panels/assets/assets-panel-store.tsx`, `index.tsx`: a "Tools" tab (saved tools).
+- `components/editor/editor-header.tsx`: Cutroom mark instead of the OpenCut logo, "Cutroom · built on OpenCut
+  (MIT)" credit, the Discord link replaced by the OpenCut repo link.
+- `app/projects/page.tsx`: first visit with no projects creates and opens the sample project; "Open the sample"
+  button; "Cutroom" breadcrumb; footer credit "Built on OpenCut (MIT)".
+- `preview/components/index.tsx`: mounts `cutroom/fallback-preview.tsx` inside the canvas box. When the browser has
+  no WebGPU adapter, upstream's compositor draws nothing (and `renderer.isDegraded` stays false), so the fallback
+  plays the main-track clip under the playhead in a `<video>`.
+- `timeline/components/index.tsx`: when media first lands on an empty timeline, zoom so the whole timeline fits (once).
+- `timeline/bookmarks/components/bookmarks.tsx`: the ruler row was a `<button>` containing the bookmark `<button>`s
+  (invalid HTML, React logged it every render once chapter markers existed); it is a `<div role="group">` now.
+
+## How previews work
+`previewElements` can only patch existing elements, and an edit like tighten adds and removes elements. So a preview
+session snapshots the scenes and project settings, pauses autosave and writes the preview plan with
+`timeline.updateTracks` (plus `setActiveProject` for the canvas size of a vertical teaser and scene bookmarks for
+chapters). Apply pushes one `CutroomEditCommand(before, after)` through `command.push`, so Ctrl+Z restores the
+snapshot; Discard restores it directly. This is the same idea as upstream's `TracksSnapshotCommand`.
+
+## Lint
+Cutroom's own files pass `eslint`. For `src/cutroom/**` three upstream style rules are off
+(`opencut/prefer-object-params`, `@typescript-eslint/no-unsafe-type-assertion`, `no-explicit-any`): the renderers
+take untyped props written by the model, and the pure helpers use positional params like the OpenUI APIs.
+Upstream has about 100 pre-existing lint errors in files Cutroom does not touch; they were left alone.
+
+## Blocked / not done
+- No WebGPU in the test browser: the full compositor render (effects, overlays) could not be checked; the fallback
+  preview was used for all screenshots.
+- Deploy (Amplify app, DNS) is not done here by design: no AWS commands were run.
+- Root `docker-compose.yml` (Postgres) and `wrangler.jsonc` (Cloudflare) were removed with the backend.

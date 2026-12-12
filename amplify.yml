@@ -1,0 +1,27 @@
+# AWS Amplify Hosting (SSR). Set the app's monorepo root to apps/web (AMPLIFY_MONOREPO_APP_ROOT=apps/web) and add
+# OPENUI_LLM_API_BASE, OPENUI_LLM_API_KEY, OPENUI_LLM_MODEL (optional CUTROOM_LIMIT_PER_IP_HOUR, CUTROOM_LIMIT_PER_HOUR)
+# as environment variables. The build works without them; /api/ask then answers 503.
+version: 1
+applications:
+  - appRoot: apps/web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm install 22 && nvm use 22
+            # bun workspace: install from the repo root with the pinned bun (no global install)
+            - cd ../.. && npx -y bun@1.2.18 install --frozen-lockfile && cd apps/web
+        build:
+          commands:
+            # Amplify passes env vars to the build only; copy the server ones into .env.production so /api/ask sees them at runtime.
+            - env | grep -E '^(OPENUI_|CUTROOM_)' >> .env.production || true
+            - node node_modules/.bin/next build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - ../../node_modules/**/*
+          - node_modules/**/*
+          - .next/cache/**/*
