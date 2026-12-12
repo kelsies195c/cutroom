@@ -5,6 +5,7 @@ Working tree: clean · Last commit: see `git log` (2026-12-12)
 
 ## Works (verified 2026-12-12)
 - Live on AWS Amplify: https://main.dwwyop1fzt7ok.amplifyapp.com; sample opens, "tighten" with the real model in 2.0 s, WebGPU preview, Discard restores
+- Demo video on YouTube: https://youtu.be/13XPOOVY3jc (73 s, English captions)
 - Sample is a real NASA interview (public domain); all 5 surfaces, the follow-up, Apply/undo and save-as-tool on a
   second NASA video re-verified with the real model on the WebGPU preview (see "NASA sample check")
 - Real WebGPU preview (Chrome + Vulkan); stale-frame bug fixed
@@ -16,7 +17,7 @@ Working tree: clean · Last commit: see `git log` (2026-12-12)
 ## Phase
 Deployed → Submission
 ## Next 3
-1. Watch the demo (demo-out/cutroom-story.mp4) and approve it, or list fixes
+1. Demo approved and on YouTube (done)
 2. X post with the video + submission form (from kelsie's account)
 3. Optional: your own raw recording with real retakes as the sample
 

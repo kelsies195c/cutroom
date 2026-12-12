@@ -2,6 +2,8 @@
 
 **Every request becomes its own editing tool.**
 
+**Demo video (1:13):** https://youtu.be/13XPOOVY3jc · **Live:** https://main.dwwyop1fzt7ok.amplifyapp.com
+
 Cutroom is a video editor in the browser with an Ask panel. Ask for an edit in plain words ("tighten the intro",
 "pick the best take", "make YouTube chapters"). The edit shows up on the real timeline first. Then the model writes,
 in OpenUI Lang, a control surface for that one job, built from small generic parts: synced players, a dial, cut
