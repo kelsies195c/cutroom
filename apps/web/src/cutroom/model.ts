@@ -39,6 +39,18 @@ export function toTimeline(seq: Sequence, assetId: string, t: number): number | 
 }
 
 /** Source position of a timeline instant. */
+/** Like toTimeline, but a source time inside a cut maps to where the next kept piece starts. */
+export function toTimelineNear(seq: Sequence, assetId: string, t: number): number | null {
+	const hit = toTimeline(seq, assetId, t);
+	if (hit !== null) return hit;
+	let acc = 0;
+	for (const r of seq) {
+		if (r.assetId === assetId && r.start >= t) return acc;
+		acc += r.end - r.start;
+	}
+	return null;
+}
+
 export function toSource(seq: Sequence, tl: number): { assetId: string; t: number } | null {
 	let acc = 0;
 	for (const r of seq) {
@@ -392,7 +404,8 @@ export function titleFrom(text: string, maxWords = 5): string {
  */
 export function suggestChapters(segs: TimedSeg[], durationSec: number, count?: number, minLen = 10): { boundaries: number[]; titles: string[] } {
 	if (!segs.length) return { boundaries: [0], titles: ["Intro"] };
-	const n = Math.max(1, Math.min(count ?? Math.round(durationSec / 40), Math.floor(durationSec / minLen), 12));
+	// YouTube wants at least 3 chapters of 10 s or more; about one per 40 s beyond that
+	const n = Math.max(1, Math.min(count ?? Math.max(3, Math.round(durationSec / 40)), Math.floor(durationSec / minLen), 12));
 	const cands = segs.slice(1).map((s, i) => ({ t: s.tStart, gap: s.tStart - segs[i].tEnd, seg: s }));
 	cands.sort((a, b) => b.gap - a.gap);
 	const picked: number[] = [0];
@@ -499,7 +512,8 @@ export type Layers = {
 	/** a storyboard replaces the whole main sequence */
 	storyboard?: { ranges: Range[]; aspect: Aspect };
 	clips?: { range: Range; name: string }[];
-	markers?: { time: number; note: string }[];
+	/** time is on the timeline the chapters were made on; assetId/src anchor it so cuts move it along */
+	markers?: { time: number; note: string; assetId?: string; src?: number }[];
 };
 export type Plan = {
 	main: Sequence;
@@ -514,5 +528,6 @@ export function composePlan(base: Sequence, layers: Layers): Plan {
 	const clips = (layers.clips ?? [])
 		.map((c) => ({ ...c, at: toTimeline(main, c.range.assetId, c.range.start) ?? toTimeline(base, c.range.assetId, c.range.start) ?? 0 }))
 		.sort((a, b) => a.at - b.at);
-	return { main, clips, markers: layers.markers ?? null, aspect: layers.storyboard?.aspect ?? null };
+	const markers = (layers.markers ?? []).map((m) => ({ time: m.assetId && m.src !== undefined ? (toTimelineNear(main, m.assetId, m.src) ?? m.time) : m.time, note: m.note }));
+	return { main, clips, markers: layers.markers ? markers : null, aspect: layers.storyboard?.aspect ?? null };
 }

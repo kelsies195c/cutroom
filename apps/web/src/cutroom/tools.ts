@@ -26,6 +26,7 @@ import {
 	type Shot,
 	shotsFromIds,
 	suggestChapters,
+	toSource,
 	type TakeGroup,
 	findTakes,
 	toTimeline,
@@ -217,8 +218,9 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 		},
 
 		"chapters.suggest": async ({ count, pick, internal }) => {
-			const segs = await currentSegs();
-			const dur = seqDuration(plan().main);
+			// chapters are made on the input timeline; markers are anchored to the source so later cuts carry them
+			const segs = await baseSegs();
+			const dur = seqDuration(port.base().seq);
 			let res: { boundaries: number[]; titles: string[] };
 			const picks = Array.isArray(pick) ? (pick as { id?: unknown; at?: unknown; title?: unknown }[]).filter((p) => p && typeof p === "object") : [];
 			// id = segment id; at = timeline seconds, snapped to the nearest segment start
@@ -357,11 +359,15 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			}
 			// titles not edited yet: take the suggested title at that boundary
 			const rows = b.map((x, i) => ({ t: x, title: t[i] || titleAt.get(round2(x)) || chapterSuggestion?.titles[i] || `Chapter ${i + 1}` })).sort((x, y) => x.t - y.t);
-			const dur = seqDuration(plan().main);
 			if (rows.length && rows[0].t > 0.5) rows.unshift({ t: 0, title: "Intro" });
 			if (rows.length) rows[0].t = 0;
-			layers = { ...layers, markers: rows.map((r) => ({ time: r.t, note: r.title })) };
+			const base = port.base().seq;
+			layers = { ...layers, markers: rows.map((r) => ({ time: r.t, note: r.title, ...(() => { const s = toSource(base, r.t); return s ? { assetId: s.assetId, src: s.t } : {}; })() })) };
 			show();
+			// times in the output are on the edited timeline (after any cuts in this preview)
+			const placed = plan().markers ?? [];
+			rows.forEach((r, i) => (r.t = round2(placed[i]?.time ?? r.t)));
+			const dur = seqDuration(plan().main);
 			const short = rows.find((r, i) => (rows[i + 1]?.t ?? dur) - r.t < 10);
 			const problem = rows.length < 3 ? "YouTube needs at least 3 chapters" : short ? `“${short.title}” is shorter than 10 s` : "";
 			return {

@@ -47,11 +47,16 @@ async function fill(editor: EditorCore): Promise<void> {
 	const asset = await editor.media.addMediaAsset({ projectId: project.metadata.id, asset: processed });
 	if (!asset) throw new Error("Could not store the sample video");
 	await setTranscript(asset.id, normalizeSegments(transcript.segments), "precomputed");
+	placeOnTimeline(editor, asset, meta.durationSec);
+}
+
+/** Put a media asset on the main track at 0. */
+export function placeOnTimeline(editor: EditorCore, asset: { id: string; type: string; name: string; duration?: number }, fallbackSec = 10) {
 	const element = buildElementFromMedia({
 		mediaId: asset.id,
-		mediaType: asset.type,
+		mediaType: asset.type as never,
 		name: asset.name,
-		duration: mediaTimeFromSeconds({ seconds: asset.duration ?? meta.durationSec }),
+		duration: mediaTimeFromSeconds({ seconds: asset.duration ?? fallbackSec }),
 		startTime: ZERO_MEDIA_TIME,
 	});
 	editor.timeline.insertElement({ element, placement: { mode: "auto" } });

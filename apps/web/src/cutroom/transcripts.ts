@@ -48,7 +48,7 @@ export async function setTranscript(assetId: string, segments: Seg[], source?: s
 		.catch((err) => console.warn("[cutroom] could not store transcript", err));
 }
 
-export async function getTranscript(assetId: string): Promise<Seg[] | null> {
+export async function getTranscript(assetId: string, waitForRunning = true): Promise<Seg[] | null> {
 	const m = memory.get(assetId);
 	if (m) return m;
 	const stored = await store()
@@ -58,7 +58,7 @@ export async function getTranscript(assetId: string): Promise<Seg[] | null> {
 		memory.set(assetId, stored.segments);
 		return stored.segments;
 	}
-	return running.get(assetId) ?? null;
+	return (waitForRunning && running.get(assetId)) || null;
 }
 
 /** Transcribe an uploaded video or audio file with Whisper in a web worker, once. */
@@ -67,23 +67,34 @@ export function ensureTranscript(asset: MediaAsset): Promise<Seg[] | null> {
 	const existing = running.get(asset.id);
 	if (existing) return existing;
 	const job = (async () => {
-		const stored = await getTranscript(asset.id);
+		// not waitForRunning: the running job is this one
+		const stored = await getTranscript(asset.id, false);
 		if (stored) return stored;
 		try {
 			setStatus({ assetId: asset.id, name: asset.name, progress: 0, message: "Reading audio…" });
 			const { samples } = await decodeAudioToFloat32({ audioBlob: asset.file, sampleRate: 16000 });
-			const result = await transcriptionService.transcribe({
-				audioData: samples,
-				language: "en",
-				modelId: "whisper-tiny",
-				onProgress: (p) =>
-					setStatus({
-						assetId: asset.id,
-						name: asset.name,
-						progress: Math.round(p.progress),
-						message: p.status === "loading-model" ? "Loading Whisper (first time only)…" : "Transcribing in your browser…",
-					}),
-			});
+			setStatus({ assetId: asset.id, name: asset.name, progress: 0, message: "Loading Whisper…" });
+			// The worker reports model download progress but not transcription progress: estimate that from
+			// the audio length (whisper-tiny on WASM runs at roughly 5x real time). ponytail: estimate, not measured.
+			const audioSec = samples.length / 16000;
+			let started = 0;
+			const tick = setInterval(() => {
+				if (!started) return;
+				const pct = Math.min(95, Math.round(((Date.now() - started) / 1000 / Math.max(3, audioSec * 0.2)) * 100));
+				setStatus({ assetId: asset.id, name: asset.name, progress: pct, message: "Transcribing in your browser…" });
+			}, 400);
+			const result = await transcriptionService
+				.transcribe({
+					audioData: samples,
+					language: "en",
+					modelId: "whisper-tiny",
+					onProgress: (p) => {
+						if (p.status === "loading-model" && p.progress < 100) {
+							setStatus({ assetId: asset.id, name: asset.name, progress: Math.round(p.progress), message: "Loading Whisper (first time only)…" });
+						} else started ||= Date.now();
+					},
+				})
+				.finally(() => clearInterval(tick));
 			const segments = normalizeSegments(result.segments);
 			await setTranscript(asset.id, segments, "whisper-tiny");
 			setStatus(null);

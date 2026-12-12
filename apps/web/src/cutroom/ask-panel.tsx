@@ -21,7 +21,7 @@ import { type Host, HostContext } from "./host";
 import { library } from "./library";
 import { fmtTime, seqDuration } from "./model";
 import { statementNames } from "./program";
-import { fillSampleProject, loadSampleMeta, SAMPLE_FLAG } from "./sample";
+import { fillSampleProject, loadSampleMeta, placeOnTimeline, SAMPLE_FLAG } from "./sample";
 import { makeTool, useSavedTools } from "./saved-tools";
 import { createTools } from "./tools";
 import { ensureTranscript, getTranscribeStatus, onTranscribeStatus, type TranscribeStatus } from "./transcripts";
@@ -110,7 +110,11 @@ export function AskPanel() {
 	}, []);
 	useEffect(() => {
 		for (const a of assets) if (a.type === "video" || a.type === "audio") void ensureTranscript(a);
-	}, [assets]);
+		// An upload into an empty project lands on the main track, ready to ask about.
+		const main = editor.scenes.getActiveSceneOrNull()?.tracks.main;
+		const first = assets.find((a) => a.type === "video");
+		if (main && !main.elements.length && first && localStorage.getItem(SAMPLE_FLAG) !== projectId) placeOnTimeline(editor, first);
+	}, [assets]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const context = useCallback(async () => {
 		const base = port.base();
