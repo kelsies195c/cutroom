@@ -1,20 +1,24 @@
-# Demo video (60 s)
+# Demo video (≈66 s)
 
-Screen recording of http://localhost:3000 at 1440p, dark theme, the sample project. Voiceover in English,
-short lines. Keep the timeline in view the whole time: the point is that the edit happens there first.
+A cut exists: `demo-out/cutroom-demo.mp4` (1920×1080, 65.8 s, silent, captions burned in; not in git). It was
+recorded in Chrome with real WebGPU against the dev server and the real model, on the NASA sample. Next to it:
+`demo-out/voiceover.md` (lines with time windows) and `demo-out/captions.srt`.
 
-| Time | Screen | Voiceover |
+| Time | Screen | Caption |
 |---|---|---|
-| 0:00–0:05 | Cutroom opens straight into the sample: editor, timeline, Ask panel with suggestions. | "This is Cutroom. You ask for an edit, and the AI builds the tool for it." |
-| 0:05–0:15 | Click "Tighten it and cut the long pauses". The timeline splits at every pause between answers; the screen streams in: stats, a dial, cut chips. Turn the dial; tap one chip to put a pause back. | "The cut is already on the timeline. The controls were written for this one job. The dial and chips re-run the edit live. No model call." |
-| 0:15–0:24 | "Pick the best take of 'Bennu preserves the history…'". Two players appear, the short and the long version; hover them (they play in sync, the hovered one talks). Click take 2: the timeline changes. Apply. | "He said it twice, short and long. Hover to listen, click to choose. Apply, and it's one undo step." |
-| 0:24–0:33 | "Make YouTube chapters". Drag a chapter marker on the transcript strip, rename a title, Copy for YouTube; markers on the timeline. | "Chapters from the transcript. Drag a boundary, fix a title, copy it to YouTube." |
-| 0:33–0:42 | "Make a 30-second vertical teaser". Canvas turns 9:16; shots land on the timeline one by one as cards slide in. Drag a card up; trim one. Type "make it 20 seconds". | "A vertical teaser lands shot by shot. Reorder, trim, or just say make it twenty seconds." |
-| 0:42–0:52 | Click "Save as tool", name it. Open a second project with `docs/demo/second-video.mp4` (already transcribed), Tools tab → Run. Same screen, new video, "no model call". | "Save any screen as a tool. It runs on your next video with no AI call at all." |
-| 0:52–1:00 | Pull back to the full editor; end card: "Cutroom — every request becomes its own editing tool. Built with OpenUI. Built on OpenCut (MIT)." | "Cutroom. Every request becomes its own editing tool." |
+| 0:00–0:02 | Title card: "Cutroom · Every request becomes its own editing tool · Built with OpenUI". | |
+| 0:02–0:18 | The sample plays. "Tighten it and cut the long pauses" is typed; the screen streams in (skeleton), the cut lands on the timeline. The dial goes up to 2 s (timeline merges back to one clip), then down (six cuts again); one cut chip restores a pause. | Ask for an edit · The model writes a screen in OpenUI Lang · The cut lands on the real timeline first · Its controls re-run the edit live. No model call. · Tap a cut to put it back |
+| 0:18–0:28 | "Pick the best take of 'Bennu preserves the history…'". Two players; hover; click take 2, the timeline re-cuts; Apply, toast "Undo with Ctrl+Z". | Pick the best take · Both takes, side by side · Hover to listen · Click to choose · Apply. It is one undo step. |
+| 0:28–0:39 | "Make YouTube chapters for this video". Markers land on the timeline; chapter 2 is dragged from mid-answer to the start of the answer; a title renamed; Copy for YouTube, toast "Copied 5 lines". | YouTube chapters · Chapter markers land on the timeline · Drag a boundary to fix it · Rename a title · Copy for YouTube |
+| 0:39–0:53 | "Make a 30-second vertical teaser". Canvas turns 9:16, seven shots land; follow-up "make it 20 seconds" → 4 shots, 20.0 s; Save as tool → "Vertical teaser". | A 30-second vertical teaser · Shots land on the timeline one by one · Follow-up · 20 seconds, 4 shots · Save the screen as a tool |
+| 0:53–1:02 | Second project (Tim Haltigin interview). Tools → Run on this project: the same screen on new footage, header "Saved tool · no model call" (0 requests to /api/ask). | Another video, another project · Tools → Run on this project · Same tool, new footage. No model call. |
+| 1:02–1:06 | End card: Cutroom · the Cutroom site · Built with OpenUI · Built on OpenCut (MIT) · Sample: NASA/Goddard (public domain). | |
 
-Notes for the recording:
-- The sample is a NASA interview (public domain); put "Footage: NASA/Goddard" in the video description.
-- Do surface requests once before recording so the Whisper model and video files are cached.
-- Pre-make the second project (upload + transcription takes ~15 s) to keep the save-as-tool beat short.
-- Mute the app's audio except during the take hover.
+Voiceover (optional): read `demo-out/voiceover.md` over the video at about 140 words a minute; each line has its
+window. The captions carry the story without it.
+
+Notes for a re-take:
+- Record in a Chrome with WebGPU (Linux: `--enable-unsafe-webgpu --enable-features=Vulkan`).
+- Pre-make the second project and let Whisper finish before recording.
+- Put "Footage: NASA/Goddard Space Flight Center (public domain). NASA does not endorse Cutroom." in the video
+  description.
