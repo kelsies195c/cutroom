@@ -240,6 +240,7 @@ export function AskPanel() {
 					</span>
 				</div>
 
+				{busy && <div className="bg-primary h-0.5 shrink-0 animate-pulse" />}
 				<div className="min-h-0 flex-1 overflow-y-auto p-3">
 					{transcribe && (
 						<div className="border-primary/30 bg-primary/5 mb-3 flex flex-col gap-1.5 rounded-md border p-2.5 text-xs">
@@ -257,7 +258,10 @@ export function AskPanel() {
 						<Renderer key={renderKey} response={program} library={library} isStreaming={streaming} toolProvider={session.tools} onAction={onAction as never}>
 							<Renderer.Content />
 						</Renderer>
-					) : (
+					) : null}
+					{streaming ? (
+						<Building early={!program} />
+					) : program ? null : (
 						<Welcome suggestions={suggestions} onPick={(s) => void ask(s, true)} recent={recent} onRecent={(s) => void session.discard().then(() => show(s))} disabled={!!busy && !streaming} />
 					)}
 				</div>
@@ -274,7 +278,7 @@ export function AskPanel() {
 									<Button size="sm" variant="outline" onClick={discard}>
 										Discard
 									</Button>
-									<Button size="sm" onClick={apply}>
+									<Button size="sm" onClick={apply} className="bg-primary text-primary-foreground hover:bg-primary/90">
 										<HugeiconsIcon icon={Tick02Icon} /> Apply
 									</Button>
 								</>
@@ -349,26 +353,67 @@ export function AskPanel() {
 	);
 }
 
+// What shows while the model writes: the shape of a surface first, then a quiet line under the parts that have landed.
+function Building({ early }: { early: boolean }) {
+	if (!early)
+		return (
+			<div className="text-muted-foreground mt-4 flex items-center gap-2 text-xs">
+				<span className="bg-primary size-1.5 animate-pulse rounded-full" /> Adding controls…
+			</div>
+		);
+	return (
+		<div className="flex animate-pulse flex-col gap-3" aria-busy="true" aria-label="Building the screen">
+			<div className="bg-accent h-5 w-2/3 rounded-sm" />
+			<div className="bg-accent h-3 w-1/2 rounded-sm" />
+			<div className="grid grid-cols-3 gap-2">
+				<div className="bg-accent h-14 rounded-md" />
+				<div className="bg-accent h-14 rounded-md" />
+				<div className="bg-accent h-14 rounded-md" />
+			</div>
+			<div className="bg-accent h-28 rounded-md" />
+			<div className="bg-accent h-16 rounded-md" />
+		</div>
+	);
+}
+
+const STEPS = [
+	["Ask", "in plain words"],
+	["Preview", "on the real timeline"],
+	["Steer", "with controls built for it"],
+	["Apply", "or discard, undo works"],
+];
+
 function Welcome({ suggestions, onPick, recent, onRecent, disabled }: { suggestions: string[]; onPick: (s: string) => void; recent: Surface[]; onRecent: (s: Surface) => void; disabled: boolean }) {
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="flex flex-col gap-1">
-				<h2 className="text-base font-semibold">Every request becomes its own tool</h2>
+		<div className="flex flex-col gap-5">
+			<div className="flex flex-col gap-1.5">
+				<h2 className="text-lg leading-tight font-semibold">Every request becomes its own tool</h2>
 				<p className="text-muted-foreground text-xs leading-relaxed">
-					Ask for an edit in plain words. Cutroom makes it on the timeline first, then builds the controls for that one job: players, dials, chips, trim
-					handles. Steer it live, then Apply.
+					Cutroom makes the edit on your timeline first, then builds the controls for that one job: players, dials, chips, trim handles. Moving them
+					changes the timeline live, with no model call.
 				</p>
 			</div>
+			<ol className="grid grid-cols-4 gap-1.5">
+				{STEPS.map(([k, v], i) => (
+					<li key={k} className="bg-accent/40 flex flex-col gap-0.5 rounded-md border px-2 py-1.5">
+						<span className="text-primary text-[10px] font-bold tabular-nums">{i + 1}</span>
+						<span className="text-xs font-semibold">{k}</span>
+						<span className="text-muted-foreground text-[10px] leading-tight">{v}</span>
+					</li>
+				))}
+			</ol>
 			<div className="flex flex-col gap-1.5">
+				<span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">Try one on this video</span>
 				{suggestions.map((s) => (
 					<button
 						key={s}
 						type="button"
 						disabled={disabled}
 						onClick={() => onPick(s)}
-						className="hover:bg-accent hover:border-primary/40 rounded-md border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50"
+						className="hover:bg-accent hover:border-primary/40 group flex items-center gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50"
 					>
-						{s}
+						<span className="min-w-0 flex-1">{s}</span>
+						<HugeiconsIcon icon={ArrowUp02Icon} className="text-muted-foreground group-hover:text-primary size-3.5 shrink-0 rotate-45" />
 					</button>
 				))}
 			</div>

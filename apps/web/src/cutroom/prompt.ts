@@ -54,7 +54,7 @@ found = Text(m.summary, "muted")
 grid = CardGrid(@Each(m.moments, "x", Pick(x.id, $picked, [Card([Player(x, null, "hover", x.timeLabel), Text(x.quote, "lead"), Tag(x.durationLabel)])])), 2)
 all = Button("Make all clips", @Set($picked, m.ids), "primary")`,
 
-	`Request: "make a 30-second vertical teaser" (storyboard cards that land on the timeline one by one, reorder by drag, trim each shot, length against the target, aspect switch)
+	`Request: "make a 30-second vertical teaser" (compact storyboard cards, player beside quote and trim, that land on the timeline one by one, reorder by drag, trim each shot, length against the target, aspect switch)
 root = Surface("30-second teaser", sb.summary, [controls, length, board])
 $aspect = "9:16"
 $order = []
@@ -64,7 +64,7 @@ picks = Query("teaser.shots", {seconds: 30}, {shots: [], ids: []})
 sb = Query("edit.storyboard", {shots: picks.shots, order: $order, trims: $trims, aspect: $aspect, target: 30}, {shots: [], totalSec: 0, summary: ""})
 controls = Row([Segmented(["16:9", "9:16", "1:1"], $aspect, "Aspect"), BeforeAfter($view)])
 length = Progress(sb.totalSec, 30, "Teaser length")
-board = SortableList(@Each(picks.shots, "s", Card([Player(s, null, "hover"), Text(s.quote, "muted"), TrimStrip(s, $trims, 2)], s.label)), $order, picks.ids)`,
+board = SortableList(@Each(picks.shots, "s", Card([Row([Player(s, null, "hover"), Stack([Text(s.quote, "muted"), TrimStrip(s, $trims, 2)], "sm")])], s.label)), $order, picks.ids)`,
 ];
 
 const RULES = [
