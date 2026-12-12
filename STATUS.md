@@ -15,10 +15,10 @@ Working tree: clean · Last commit: see `git log` (2026-12-12)
   stumbled retakes of a single line; a raw recording with retakes would show it better
 - No demo video, X post or form yet
 ## Phase
-Deployed → Submission
+Submitted
 ## Next 3
 1. Demo approved and on YouTube (done)
-2. X post with the video + submission form (from kelsie's account)
+2. Submission form sent (done); X post tagging @openuidev is mandatory, confirm it is up
 3. Optional: your own raw recording with real retakes as the sample
 
 ## Credits
@@ -173,3 +173,4 @@ to /api/ask** (`nasa-tool-run.jpg`). Podcast cleanup on it: 5 cuts, 148 → 137.
 Found and fixed on the way: takes are matched as whole answers and by a shared opening (a short and a long version
 start alike); a complete shorter take is no longer tagged "incomplete"; the silence threshold works when under 10% of
 the audio is silence; a first chapter pick in the opening seconds no longer adds a 2 s "Intro" chapter.
+- 2026-12-13: demo on YouTube, submission form sent from kelsie's account
