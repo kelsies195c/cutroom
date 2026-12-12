@@ -16,8 +16,8 @@
 set -euo pipefail
 
 # ---- inputs (edit these) -------------------------------------------------------------
-SRC_VIDEO="${SRC_VIDEO:-../spotter-notes/video/v2/spotter-v2-vo.mp4}"
-SRC_TAKE="${SRC_TAKE:-../spotter-notes/video/v2/vo2/a1.wav}"
+SRC_VIDEO="${SRC_VIDEO:?set SRC_VIDEO to the screen recording (video)}"
+SRC_TAKE="${SRC_TAKE:?set SRC_TAKE to the extra intro take (wav)}"
 
 # ---- settings -------------------------------------------------------------------------
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
