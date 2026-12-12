@@ -12,7 +12,17 @@ export function extractProgram(raw: string): string {
 	const body = fence && /=/.test(fence[1]) ? fence[1] : text;
 	const lines = body.split("\n");
 	const first = lines.findIndex((l) => /^\s*\$?[A-Za-z_][\w]*\s*=/.test(l));
-	return first < 0 ? "" : lines.slice(first).join("\n").trim();
+	return first < 0 ? "" : unstateQueries(lines.slice(first).join("\n").trim());
+}
+
+/** `$x = Query(...)` makes a $state holding the call, not its result, so `$x.shots` is empty (seen from the model). Renamed to `x`. */
+export function unstateQueries(program: string): string {
+	let out = program;
+	for (const [, name] of program.matchAll(/^\s*\$([A-Za-z_]\w*)\s*=\s*(?:Query|Mutation)\(/gm)) {
+		if (new RegExp(`^\\s*${name}\\s*=`, "m").test(out)) continue;
+		out = out.replace(new RegExp(`\\$${name}\\b`, "g"), name);
+	}
+	return out;
 }
 
 /** Only the statements whose line has ended (depth-0 newline), for rendering a patch while it streams. */

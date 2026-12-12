@@ -389,6 +389,8 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			const res = assembleStoryboard(valid, strs(order), (trims && typeof trims === "object" ? trims : {}) as Record<string, Trim>, num(target, 30));
 			const asp: Aspect = aspect === "16:9" || aspect === "1:1" ? aspect : "9:16";
 			const ranges = res.shots.map((s) => toClip(s, primary));
+			// No shots (yet, or a broken binding): leave the timeline alone instead of previewing an empty one.
+			if (!ranges.length) return { ...res, aspect: asp, summary: "No shots yet" };
 			const firstTime = !layers.storyboard;
 			if (landing) clearTimeout(landing);
 			if (firstTime && landDelay > 0 && ranges.length > 1) {

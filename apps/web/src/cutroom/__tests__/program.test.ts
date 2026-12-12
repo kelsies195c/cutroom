@@ -62,3 +62,13 @@ describe("self-heal", () => {
 		expect(res.program).toMatch(/root = Surface/);
 	});
 });
+
+describe("extractProgram", () => {
+	it("turns a Query held in a $state into a plain statement, refs included", () => {
+		const raw = `$picks = Query("teaser.shots", {seconds: 30}, {shots: [], ids: []})\n$order = []\nb = SortableList(@Each($picks.shots, "s", Text(s.label)), $order, $picks.ids)`;
+		const p = extractProgram(raw);
+		expect(p).toContain(`picks = Query("teaser.shots"`);
+		expect(p).not.toContain("$picks");
+		expect(p).toContain("$order");
+	});
+});
