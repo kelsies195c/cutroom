@@ -289,3 +289,10 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Cutroom: storyboard cards land one by one, in step with their shots landing on the timeline. */
+@keyframes cutroom-land {
+	from { opacity: 0; transform: translateY(8px) scale(0.98); }
+	to { opacity: 1; transform: none; }
+}
+.cutroom-land { animation: cutroom-land 0.35s ease-out both; }

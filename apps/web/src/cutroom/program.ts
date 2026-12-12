@@ -1,0 +1,106 @@
+// Program text helpers: pull the program out of a reply, check it (guard), and make a saved tool generic.
+
+import { createParser, enrichErrors, type LibraryJSONSchema } from "@openuidev/lang-core";
+import { TOOL_NAMES } from "./tool-specs";
+
+export const STREAM_ERROR = "#cutroom-error ";
+
+/** The program part of a model reply: fenced code if any, else the statement lines. */
+export function extractProgram(raw: string): string {
+	const text = raw.split(STREAM_ERROR)[0];
+	const fence = text.match(/```[a-z-]*\s*\n?([\s\S]*?)(```|$)/i);
+	const body = fence && /=/.test(fence[1]) ? fence[1] : text;
+	const lines = body.split("\n");
+	const first = lines.findIndex((l) => /^\s*\$?[A-Za-z_][\w]*\s*=/.test(l));
+	return first < 0 ? "" : lines.slice(first).join("\n").trim();
+}
+
+/** Only the statements whose line has ended (depth-0 newline), for rendering a patch while it streams. */
+export function completeStatements(text: string): string {
+	let depth = 0;
+	let inStr: string | null = null;
+	let last = -1;
+	for (let i = 0; i < text.length; i++) {
+		const c = text[i];
+		if (inStr) {
+			if (c === "\\") i++;
+			else if (c === inStr) inStr = null;
+		} else if (c === '"' || c === "'") inStr = c;
+		else if ("([{".includes(c)) depth++;
+		else if (")]}".includes(c)) depth = Math.max(0, depth - 1);
+		else if (c === "\n" && depth === 0) last = i;
+	}
+	return last < 0 ? "" : text.slice(0, last);
+}
+
+export type GuardResult = { program: string; problems: string[]; fatal: string | null };
+
+const FIXABLE = new Set(["unknown-component", "missing-required", "null-required", "type-mismatch", "inline-reserved", "unknown-function", "excess-args", "query-cycle"]);
+
+/** Check a finished program. problems are worth one automatic retry; fatal means nothing usable rendered. */
+export function guardProgram(program: string, schema: LibraryJSONSchema, componentNames: string[], root = "Surface"): GuardResult {
+	if (!program.trim()) return { program, problems: ["The reply had no openui-lang statements."], fatal: "no statements" };
+	let result;
+	try {
+		result = createParser(schema, root).parse(program);
+	} catch (err) {
+		return { program, problems: [`The program could not be parsed: ${(err as Error).message}`], fatal: "parse failed" };
+	}
+	const problems: string[] = [];
+	const errs = result.meta.errors.filter((e) => e.severity !== "warning" && FIXABLE.has(e.code));
+	const enriched = enrichErrors(errs, schema, componentNames);
+	enriched.forEach((e, i) => problems.push(`${errs[i].statementId ? `${errs[i].statementId}: ` : ""}${e.message}${e.hint && !e.message.includes(e.hint) ? ` (${e.hint})` : ""}`));
+	for (const m of program.matchAll(/^\s*(\w+)\s*=\s*(?:Query|Mutation)\(\s*["']([^"']+)["']/gm)) {
+		if (!TOOL_NAMES.includes(m[2])) problems.push(`${m[1]}: unknown tool "${m[2]}". Tools: ${TOOL_NAMES.join(", ")}`);
+	}
+	const hasRoot = /^\s*root\s*=\s*Surface\(/m.test(program);
+	if (!hasRoot) problems.push("There must be a root = Surface(title, subtitle, [blocks]) statement.");
+	const fatal = !result.root ? "nothing rendered" : !hasRoot ? "no root" : null;
+	return { program, problems: problems.slice(0, 8), fatal };
+}
+
+/**
+ * A saved tool must work on any video, without the model. Model-chosen picks (segment ids of one transcript)
+ * are removed so the tools choose again from the new video's data.
+ */
+export function generalizeProgram(program: string): string {
+	return program
+		.split("\n")
+		.map((line) => (/\bQuery\(/.test(line) ? stripKey(line, "pick") : line))
+		.join("\n");
+}
+
+function stripKey(line: string, key: string): string {
+	const at = line.search(new RegExp(`\\b${key}\\s*:`));
+	if (at < 0) return line;
+	let i = line.indexOf(":", at) + 1;
+	let depth = 0;
+	let inStr: string | null = null;
+	for (; i < line.length; i++) {
+		const c = line[i];
+		if (inStr) {
+			if (c === "\\") i++;
+			else if (c === inStr) inStr = null;
+		} else if (c === '"' || c === "'") inStr = c;
+		else if ("([{".includes(c)) depth++;
+		else if (")]}".includes(c)) {
+			if (depth === 0) break;
+			depth--;
+		} else if (c === "," && depth === 0) {
+			i++;
+			break;
+		}
+	}
+	let before = line.slice(0, at).replace(/,\s*$/, "");
+	const after = line.slice(i).replace(/^\s*/, "");
+	if (/\{\s*$/.test(before) || after.startsWith("}")) return `${before}${before.endsWith("{") ? "" : ""}${after}`.replace(/,\s*}/, "}");
+	before = before.replace(/\s*$/, "");
+	return `${before}, ${after}`.replace(/,\s*}/, "}").replace(/\{\s*,\s*/, "{");
+}
+
+export function statementNames(program: string): string[] {
+	return program
+		.split("\n")
+		.map((l) => l.match(/^\s*(\$?[A-Za-z_]\w*)\s*=/)?.[1])
+		.filter((x): x is string => !!x);
+}
