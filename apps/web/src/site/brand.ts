@@ -1,9 +1,9 @@
-export const SITE_URL = "https://opencut.app";
+export const SITE_URL = "http://localhost:3000";
 
 export const SITE_INFO = {
-	title: "OpenCut",
+	title: "Cutroom",
 	description:
-		"A simple but powerful video editor that gets the job done. In your browser.",
+		"A browser video editor where every request becomes its own editing tool. Built on OpenCut (MIT).",
 	url: SITE_URL,
 	openGraphImage: "/open-graph/default.jpg",
 	twitterImage: "/open-graph/default.jpg",
