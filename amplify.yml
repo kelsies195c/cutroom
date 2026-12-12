@@ -22,7 +22,6 @@ applications:
         files:
           - '**/*'
       cache:
+        # Only the Next build cache: caching the bun workspace node_modules (symlinks) blew up the cache step (ENOSPC).
         paths:
-          - ../../node_modules/**/*
-          - node_modules/**/*
           - .next/cache/**/*
