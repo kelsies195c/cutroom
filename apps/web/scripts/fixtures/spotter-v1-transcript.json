@@ -1,0 +1,45 @@
+{
+	"version": 1,
+	"source": "spotter-v1-vo.mp4",
+	"durationSec": 64.26,
+	"language": "en",
+	"model": "onnx-community/whisper-small_timestamped",
+	"segments": [
+		{
+			"id": 0,
+			"start": 0.35,
+			"end": 9.61,
+			"text": "Mid-workout. The bench is taken. You just say so. And Spotter rewrites your session on the spot with weights from your own log."
+		},
+		{
+			"id": 1,
+			"start": 13.71,
+			"end": 21.81,
+			"text": "No chat bubbles here. Ask how your week went and the model writes a real screen live in Open UI Lang."
+		},
+		{
+			"id": 2,
+			"start": 24.35,
+			"end": 31.63,
+			"text": "Three days, dumbbells only, 45 minutes. That's a program now. Tap to edit it, then save it."
+		},
+		{
+			"id": 3,
+			"start": 36.01,
+			"end": 42.15,
+			"text": "In the gym, it gets out of your way. Big set rows, a rest timer and the plates for each side."
+		},
+		{
+			"id": 4,
+			"start": 45.63,
+			"end": 51.79,
+			"text": "Finish, and it tells you how you did against last time. And what to lift next time."
+		},
+		{
+			"id": 5,
+			"start": 57.71,
+			"end": 63.17,
+			"text": "Every screen written by the model. Every number from your lock. Spotter."
+		}
+	]
+}
