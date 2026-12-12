@@ -28,3 +28,9 @@ target/
 rust-migration-notes.md
 # demo video renders (large, local only)
 demo-out/
+
+# story video (video/): installs, cut footage and renders stay local
+video/node_modules/
+video/public/footage/
+video/public/fonts/
+video/public/props.json

@@ -1,0 +1,2 @@
+button[aria-label="Open OpenUI Inspect"], aside[aria-label="OpenUI Inspect"], nextjs-portal { display: none !important; }
+::-webkit-scrollbar { width: 0 !important; height: 0 !important; }
