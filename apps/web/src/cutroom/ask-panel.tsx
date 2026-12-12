@@ -110,7 +110,9 @@ export function AskPanel() {
 		return () => void off();
 	}, []);
 	useEffect(() => {
-		for (const a of assets) if (a.type === "video" || a.type === "audio") void ensureTranscript(a);
+		// The sample ships its transcript (stored right after the asset lands); only uploads go through Whisper.
+		const isSample = localStorage.getItem(SAMPLE_FLAG) === projectId;
+		if (!isSample) for (const a of assets) if (a.type === "video" || a.type === "audio") void ensureTranscript(a);
 		// An upload into an empty project lands on the main track, ready to ask about.
 		const main = editor.scenes.getActiveSceneOrNull()?.tracks.main;
 		const first = assets.find((a) => a.type === "video");

@@ -95,6 +95,11 @@ export function ensureTranscript(asset: MediaAsset): Promise<Seg[] | null> {
 					},
 				})
 				.finally(() => clearInterval(tick));
+			// a transcript stored meanwhile (the sample's precomputed one) wins over a whisper-tiny pass
+			if (memory.has(asset.id)) {
+				setStatus(null);
+				return memory.get(asset.id)!;
+			}
 			const segments = normalizeSegments(result.segments);
 			await setTranscript(asset.id, segments, "whisper-tiny");
 			setStatus(null);

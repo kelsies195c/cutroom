@@ -68,7 +68,8 @@ mapped onto the cut timeline (`podcast.png`).
 
 ## Known issues
 
-- No WebGPU in the test Chrome, so the preview was checked with Cutroom's fallback video (main track only).
+- The first checks ran in a Chrome without WebGPU (Cutroom's fallback video). The real WebGPU compositor was checked
+  afterwards, see "WebGPU check" below.
 - The best-take sample's four takes are the same TTS line, so stumble tags are mostly "clean"; a real recording
   shows fillers/repeats (covered by a unit test).
 
@@ -101,3 +102,18 @@ fresh sample, which still has its four takes, chapter picks from the old transcr
 2. Create the Amplify app (monorepo root `apps/web`, Node 22), add `OPENUI_LLM_API_BASE`, `OPENUI_LLM_API_KEY`,
    `OPENUI_LLM_MODEL`, and point the DNS for the site name at it.
 3. Record the demo (`VIDEO.md`), post on X and fill in the submission form.
+
+## WebGPU check
+
+The default test Chrome had Vulkan off, so `navigator.gpu.requestAdapter()` returned nothing. A second Chrome with
+`--enable-unsafe-webgpu --enable-features=Vulkan` (AMD Radeon 780M, RDNA 3) gave a real adapter and the upstream
+compositor took over the preview.
+
+- Found and fixed an upstream bug: after a seek while paused, the preview kept the previous frame (black on the
+  sample, whose first frame is a fade-in). mediabunny's `CanvasSink` reuses a pool of canvases, and the compositor's
+  texture cache compared the canvas object, so a new frame in a reused canvas was never uploaded. Canvas sources
+  are now always re-uploaded (`wasm-compositor.ts`). Seek, playback and snapshot/export frames are correct now.
+- With WebGPU: tighten (2.0 s, 5 elements) and the 30 s vertical teaser (2.1 s, 720×1280, 7 shots) both preview on
+  the real compositor; Discard restores 1280×720 and 1 element (`webgpu-s1.png`, `webgpu-s5.png`, `webgpu-play.png`).
+- The sample no longer starts a Whisper pass on open (it ships its transcript); a stored transcript always wins over
+  a late Whisper result.

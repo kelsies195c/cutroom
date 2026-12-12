@@ -98,7 +98,13 @@ class WasmCompositor {
 
 	private syncExternalTexture(texture: ExternalTextureDescriptor) {
 		const previous = this.cache.get(texture.id);
+		// Cutroom: video frames come from a reused pool of canvases (mediabunny CanvasSink), so the same canvas object
+		// can hold a new frame after a seek. Canvases are always re-uploaded; images and bitmaps stay cached.
+		const reusable =
+			texture.source instanceof HTMLCanvasElement ||
+			(typeof OffscreenCanvas !== "undefined" && texture.source instanceof OffscreenCanvas);
 		if (
+			!reusable &&
 			previous?.kind === "external" &&
 			previous.source === texture.source &&
 			previous.width === texture.width &&

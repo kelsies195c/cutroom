@@ -60,7 +60,11 @@ take untyped props written by the model, and the pure helpers use positional par
 Upstream has about 100 pre-existing lint errors in files Cutroom does not touch; they were left alone.
 
 ## Blocked / not done
-- No WebGPU in the test browser: the full compositor render (effects, overlays) could not be checked; the fallback
-  preview was used for all screenshots.
 - Deploy (Amplify app, DNS) is not done here by design: no AWS commands were run.
 - Root `docker-compose.yml` (Postgres) and `wrangler.jsonc` (Cloudflare) were removed with the backend.
+
+## Compositor texture cache (upstream bug fix)
+- `services/renderer/compositor/wasm-compositor.ts`: external textures were skipped when the source object was the
+  same as last time. Video frames come from mediabunny's `CanvasSink` pool, which redraws the same canvases, so after
+  a seek the preview (and snapshots) kept a stale frame. Canvas sources are now always re-uploaded; images and
+  bitmaps stay cached. Found once the preview was checked with real WebGPU (Chrome with Vulkan enabled on Linux).
