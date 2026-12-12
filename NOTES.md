@@ -68,3 +68,19 @@ Upstream has about 100 pre-existing lint errors in files Cutroom does not touch;
   same as last time. Video frames come from mediabunny's `CanvasSink` pool, which redraws the same canvases, so after
   a seek the preview (and snapshots) kept a stale frame. Canvas sources are now always re-uploaded; images and
   bitmaps stay cached. Found once the preview was checked with real WebGPU (Chrome with Vulkan enabled on Linux).
+
+## NASA sample (replaces the generated voiceover)
+- Footage: NASA/Goddard SVS 12347 (public domain). `apps/web/scripts/make-sample.sh` cuts it over HTTP, starts after
+  the 2 s title slate and covers each 2 s question card with a freeze of the speaker's previous frame (otherwise a
+  tightened cut flashes 0.1 s of card at every join).
+- Transcript: `precompute-transcript.ts --gap 0.6 --words --sentences` (new `--sentences` flag: split at every sentence
+  end, since the speaker barely pauses between sentences). whisper-small looped once (one segment repeated the previous
+  40 s of text with collapsed word times); that segment was rebuilt from its last, correctly timed words. Proper nouns
+  were corrected by hand: Bennu, OSIRIS-REx, molecular cloud, protosolar nebula, planetesimals, Haltigin.
+- `model.ts` `findTakes`: sentences without a real pause (< 0.9 s) form one block, so a take is a whole answer; blocks
+  also match when their first 12 words share a run of 5 (a short and a long version of one answer). Checked against
+  four NASA interview transcripts: no false groups.
+- `detectSilences`: noise floor from the 5th percentile instead of the 10th.
+- `chapters.suggest`: no extra "Intro" chapter when the first pick starts within 5 s.
+- `SAMPLE_FLAG` is `cutroom.sample.v2`, so the new sample is created on a first visit; an old v1 sample project
+  stays as a normal project.

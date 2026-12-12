@@ -11,14 +11,17 @@ to a Tools sidebar so it runs on your next video, again with no model call.
 
 | Tighten | Best take | Chapters | Moments to clips | 30 s teaser |
 |---|---|---|---|---|
-| ![](docs/shots/s1-restore.png) | ![](docs/shots/s2-hover.png) | ![](docs/shots/s3-edit.png) | ![](docs/shots/s4-all.png) | ![](docs/shots/s5.png) |
+| ![](docs/shots/nasa-tighten.jpg) | ![](docs/shots/nasa-takes.jpg) | ![](docs/shots/nasa-chapters.jpg) | ![](docs/shots/nasa-clips.jpg) | ![](docs/shots/nasa-teaser.jpg) |
 
 ## Try it
 
 **http://localhost:3000**
 
-A sample project opens on the first visit (a 66 s voiceover with four takes of its first line and a precomputed
-transcript), so every surface works at once. Click a suggestion, or upload your own video: it is transcribed in your
+A sample project opens on the first visit, so every surface works at once: a 3 min 48 s NASA interview with Jason
+Dworkin (OSIRIS-REx project scientist) with a precomputed transcript. It has real pauses between answers and two
+versions of the same point, a short and a long one ("Bennu preserves / has recorded the history of the solar
+system…"), for the best-take screen. `docs/demo/second-video.mp4` (Tim Haltigin, 2 min 28 s) is the "next video" to
+run a saved tool on. Click a suggestion, or upload your own video: it is transcribed in your
 browser with Whisper.
 
 ## What OpenUI does here
@@ -26,7 +29,7 @@ browser with Whisper.
 The model never draws a fixed panel. For each request it composes a screen in OpenUI Lang from 32 generic components
 and binds them to browser-side tools through `Query` and `$state`. The same parts make five very different screens:
 
-1. **"Tighten the intro and cut the long pauses"**: `edit.tighten` as a Query bound to a `Dial` ($minGap) and a
+1. **"Tighten it and cut the long pauses"**: `edit.tighten` as a Query bound to a `Dial` ($minGap) and a
    `ChipList` of cuts ($restored). Turn the dial or tap a chip: the tool re-runs and the timeline changes in place.
    `BeforeAfter` flips the timeline between the original and the edit; `Stat`s show seconds saved.
 2. **"Pick the best take of …"**: `takes.find` returns the takes with stumble tags; `@Each` makes one `Pick` card per
@@ -35,7 +38,7 @@ and binds them to browser-side tools through `Query` and `$state`. The same part
 3. **"Make YouTube chapters"**: `chapters.suggest` (with the model's own picks from the transcript) feeds a
    `TranscriptStrip` with draggable boundaries and a `TextList` of editable titles; `edit.chapters` puts markers on
    the timeline and returns the description text for `@Copy`.
-4. **"Find every app feature I show and make clips"**: `transcript.search` (the model passes the segment ids it
+4. **"Find every time he talks about the origin of life and make clips"**: `transcript.search` (the model passes the segment ids it
    judged relevant) fills a `CardGrid` of `Pick` cards with a hover `Player` and the quote. Picked moments become clips
    on a Clips track; "Make all clips" is `@Set($picked, m.ids)`.
 5. **"Make a 30-second vertical teaser"**: `teaser.shots` + `edit.storyboard`. Shots land on the timeline one by one
@@ -131,6 +134,10 @@ To replace the sample, put a video, `transcript.json` and `meta.json` in `apps/w
 Built on OpenCut classic (MIT): the editor is theirs; Cutroom adds the Ask panel, the OpenUI component library and
 tools, the timeline preview sessions, saved tools, the sample project and in-browser transcripts for uploads.
 OpenCut's license is in `LICENSE`. Upstream files Cutroom changed are listed in `NOTES.md`.
+
+Sample footage: NASA/Goddard Space Flight Center, OSIRIS-REx interview clips with Jason Dworkin and Tim Haltigin
+(public domain, https://svs.gsfc.nasa.gov/12347), trimmed, with the title slate and question cards covered by a freeze
+frame (`apps/web/scripts/make-sample.sh`). NASA does not endorse Cutroom.
 
 ## Limits
 

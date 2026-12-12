@@ -1,26 +1,29 @@
 # Status — Cutroom
 Hackathon: Burn The Chat (OpenUI by Thesys) · Track: Application · Deadline: 21 Dec 2026 10:59 TR
 Idea: a browser video editor where each request previews the edit on the real timeline and gets its own generated tool.
-Working tree: clean · Last commit: cf7dbd6 (2026-12-12)
+Working tree: clean · Last commit: see `git log` (2026-12-12)
 
 ## Works (verified 2026-12-12)
-- 5 surfaces, follow-ups, Apply/Discard/undo, save-as-tool on a 2nd project, Podcast cleanup: real model in Chrome
-- Real WebGPU preview (Chrome + Vulkan): tighten and vertical teaser; stale-frame bug fixed
-- typecheck 0 errors, vitest 26/26, `next build` without backend env
+- Sample is a real NASA interview (public domain); all 5 surfaces, the follow-up, Apply/undo and save-as-tool on a
+  second NASA video re-verified with the real model on the WebGPU preview (see "NASA sample check")
+- Real WebGPU preview (Chrome + Vulkan); stale-frame bug fixed
+- typecheck 0 errors, vitest 27/27, `next build` without backend env
 ## Not working / mocked / missing
 - Not deployed: no Amplify app, no DNS for the Cutroom site
-- Sample is TTS: the four "takes" sound the same, so best take has little to show
+- Best take on the sample has two versions of one point (short/long, answers to two related questions), not
+  stumbled retakes of a single line; a raw recording with retakes would show it better
 - No demo video, X post or form yet
 ## Phase
 Judge-ready (local) → Submission
 ## Next 3
-1. Your two real videos → new sample (retakes with stumbles)
-2. Amplify app + env vars + DNS, then a smoke test on the live URL
-3. Record the demo (VIDEO.md), X post, submission form
+1. Amplify app + env vars + DNS, then a smoke test on the live URL
+2. Record the demo (VIDEO.md), X post, submission form
+3. Optional: your own raw recording with real retakes as the sample
 ## Credits
-No paid cloud used. Model: about 35 calls during checks.
+No paid cloud used. Model: about 45 calls during checks.
 ## Log
 - 2026-12-12: built, all surfaces verified; polish pass; WebGPU check + compositor fix
+- 2026-12-12: TTS sample replaced with NASA OSIRIS-REx interviews; surfaces re-verified
 
 ---
 
@@ -143,3 +146,27 @@ compositor took over the preview.
   the real compositor; Discard restores 1280×720 and 1 element (`webgpu-s1.png`, `webgpu-s5.png`, `webgpu-play.png`).
 - The sample no longer starts a Whisper pass on open (it ships its transcript); a stored transcript always wins over
   a late Whisper result.
+
+## NASA sample check (2026-12-12)
+
+The sample is now Jason Dworkin's OSIRIS-REx interview (NASA/Goddard, public domain), 0:02–3:50 of the source:
+228 s, 21 sentence-level transcript segments, the 2 s question cards between answers covered by a freeze frame.
+The second video is Tim Haltigin's interview, 0:02–2:30 (`docs/demo/second-video.mp4`). Checked in the WebGPU
+Chrome with the real model; every preview was discarded or undone afterwards.
+
+| # | Prompt | Model time | Result | Shot |
+|---|---|---|---|---|
+| 1 | "Tighten it and cut the long pauses" | 1.6–2.0 s | 6 cuts, 228 → 217.4 s. Dial to 2.0 s → 0 cuts, back to 0.8 → 6; restoring chip 2 → 5 elements, 219.2 s; Apply, Ctrl+Z → 228 s, redo, undo | `nasa-tighten.jpg` |
+| 2 | "Pick the best take of "Bennu preserves the history of the solar system"…" | 1.9 s | 2 takes (11.1 s, 1 hesitation / 44.6 s, 2 hesitations), take 1 picked, 46.7 s cut. Clicking take 2 keeps it and cuts take 1 (13.2 s); hover plays both, hovered one unmuted | `nasa-takes.jpg` |
+| 3 | "Make YouTube chapters for this video" | 2.0 s | 4 chapters from the model's segment picks, markers on the timeline; drag moved marker 2 (41.4 → 72.4 s); rename and Copy for YouTube worked | `nasa-chapters.jpg` |
+| 4 | "Find every time he talks about the origin of life and make clips" | 1.7 s | 3 moment cards; one click → 1 clip at 56.5 s; Make all → 3 clips on the Clips track | `nasa-clips.jpg` |
+| 5 | "Make a 30-second vertical teaser", then "make it 20 seconds" | 2.7 s / 1.5 s | 720×1280, 7 shots, 30.0 s; follow-up → 4 shots, 20.0 s, still 9:16 | `nasa-teaser.jpg`, `nasa-teaser-20.jpg` |
+
+Save as tool: the 20 s teaser was saved as "Vertical teaser". New project, uploaded `second-video.mp4`: Whisper in
+the browser took 42 s with progress (`nasa-whisper.jpg`). "Run on this project": 4 shots, 20.0 s, 9:16, **0 requests
+to /api/ask** (`nasa-tool-run.jpg`). Podcast cleanup on it: 5 cuts, 148 → 137.3 s, 4 chapter markers, 0 requests
+(`nasa-podcast.jpg`).
+
+Found and fixed on the way: takes are matched as whole answers and by a shared opening (a short and a long version
+start alike); a complete shorter take is no longer tagged "incomplete"; the silence threshold works when under 10% of
+the audio is silence; a first chapter pick in the opening seconds no longer adds a 2 s "Intro" chapter.
