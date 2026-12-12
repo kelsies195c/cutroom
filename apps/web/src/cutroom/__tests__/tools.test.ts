@@ -9,12 +9,12 @@ describe("tools against a fake editor", () => {
 	it("tighten previews cuts, restores a chip, applies", async () => {
 		const port = fakePort();
 		const s = createTools(port, { landDelayMs: 0 });
-		const r = (await s.tools["edit.tighten"]({ range: "intro", minGap: 0.6 })) as R;
+		const r = (await s.tools["edit.tighten"]({ range: "all", minGap: 0.6 })) as R;
 		expect(r.count).toBeGreaterThan(0);
 		expect(r.savedSec).toBeGreaterThan(0);
 		expect(port.isPreviewing()).toBe(true);
 		const before = seqDuration(port.last()!.main);
-		const kept = (await s.tools["edit.tighten"]({ range: "intro", minGap: 0.6, keep: [r.cuts[0].id] })) as R;
+		const kept = (await s.tools["edit.tighten"]({ range: "all", minGap: 0.6, keep: [r.cuts[0].id] })) as R;
 		expect(kept.count).toBe(r.count - 1);
 		expect(seqDuration(port.last()!.main)).toBeGreaterThan(before);
 		expect(((await s.apply()) as R).applied).toBe(true);
@@ -55,7 +55,7 @@ describe("tools against a fake editor", () => {
 	it("chapter picks by segment id or by seconds land on segment starts", async () => {
 		const s = createTools(fakePort(), { landDelayMs: 0 });
 		const byId = (await s.tools["chapters.suggest"]({ pick: [{ id: 0, title: "A" }, { id: 6, title: "B" }] })) as R;
-		const bySec = (await s.tools["chapters.suggest"]({ pick: [{ at: 0, title: "A" }, { at: 56, title: "B" }] })) as R;
+		const bySec = (await s.tools["chapters.suggest"]({ pick: [{ at: 0, title: "A" }, { at: 54, title: "B" }] })) as R;
 		expect(byId.boundaries).toEqual(bySec.boundaries);
 		expect(byId.boundaries[1]).toBeCloseTo(SAMPLE.segments[6].start);
 	});

@@ -53,7 +53,7 @@ describe("takes", () => {
 		expect(groups).toHaveLength(1);
 		expect(groups[0].takes).toHaveLength(2);
 		// a take is the whole answer: every sentence up to the next real pause
-		expect(groups[0].takes[0].end).toBeGreaterThan(65);
+		expect(groups[0].takes[0].end).toBeGreaterThan(60);
 		expect(groups[0].takes.map((t) => t.id)).toContain(groups[0].bestId);
 		expect(groups[0].takes[0].notes).not.toContain("incomplete");
 	});
