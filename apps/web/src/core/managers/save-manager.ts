@@ -84,6 +84,9 @@ export class SaveManager {
 	private async saveNow(): Promise<void> {
 		if (this.isSaving) return;
 		if (!this.hasPendingSave) return;
+		// Cutroom: paused = a preview is on the timeline; even flush() (thumbnail on exit) must not persist it.
+		// resume() saves whatever is pending.
+		if (this.isPaused) return;
 
 		const activeProject = this.editor.project.getActive();
 		if (!activeProject) return;
