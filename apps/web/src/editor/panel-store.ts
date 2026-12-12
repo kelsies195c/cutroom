@@ -40,7 +40,8 @@ export const usePanelStore = create<PanelState>()(
 			resetPanels: () => set({ ...PANEL_CONFIG }),
 		}),
 		{
-			name: "panel-sizes",
+			// Cutroom: new key, the panel percentages mean something else in its layout
+			name: "cutroom-panel-sizes",
 			version: 2,
 			migrate: (persistedState) => {
 				const state = persistedState as

@@ -1,9 +1,10 @@
 export const PANEL_CONFIG = {
 	panels: {
-		tools: 20,
-		preview: 45,
-		properties: 35,
-		mainContent: 62,
-		timeline: 38,
+		// Cutroom layout: tools + preview share the left column (percent of it); properties = the full-height right panel
+		tools: 30,
+		preview: 70,
+		properties: 34,
+		mainContent: 60,
+		timeline: 40,
 	},
 } as const;

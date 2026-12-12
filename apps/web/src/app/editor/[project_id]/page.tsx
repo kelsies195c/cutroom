@@ -121,84 +121,54 @@ function EditorLayout() {
 		[overlaySource.definitions, overlays],
 	);
 
+	// Cutroom: the Ask panel runs the full height on the right (the generated surface is the main act); assets,
+	// preview and the timeline share the left. Upstream had the right panel above the timeline only.
 	return (
 		<ResizablePanelGroup
-			direction="vertical"
-			className="size-full gap-[0.18rem]"
-			onLayout={(sizes) => {
-				setPanel({
-					panel: "mainContent",
-					size: sizes[0] ?? panels.mainContent,
-				});
-				setPanel({
-					panel: "timeline",
-					size: sizes[1] ?? panels.timeline,
-				});
-			}}
+			direction="horizontal"
+			className="size-full gap-[0.19rem] pr-3"
+			onLayout={(sizes) => setPanel({ panel: "properties", size: sizes[1] ?? panels.properties })}
 		>
-			<ResizablePanel
-				defaultSize={panels.mainContent}
-				minSize={30}
-				maxSize={85}
-				className="min-h-0"
-			>
+			<ResizablePanel defaultSize={100 - panels.properties} minSize={45} className="min-w-0">
 				<ResizablePanelGroup
-					direction="horizontal"
-					className="size-full gap-[0.19rem] px-3"
+					direction="vertical"
+					className="size-full gap-[0.18rem]"
 					onLayout={(sizes) => {
-						setPanel({ panel: "tools", size: sizes[0] ?? panels.tools });
-						setPanel({ panel: "preview", size: sizes[1] ?? panels.preview });
-						setPanel({
-							panel: "properties",
-							size: sizes[2] ?? panels.properties,
-						});
+						setPanel({ panel: "mainContent", size: sizes[0] ?? panels.mainContent });
+						setPanel({ panel: "timeline", size: sizes[1] ?? panels.timeline });
 					}}
 				>
-					<ResizablePanel
-						defaultSize={panels.tools}
-						minSize={15}
-						maxSize={40}
-						className="min-w-0"
-					>
-						<AssetsPanel />
+					<ResizablePanel defaultSize={panels.mainContent} minSize={30} maxSize={85} className="min-h-0">
+						<ResizablePanelGroup
+							direction="horizontal"
+							className="size-full gap-[0.19rem] pl-3"
+							onLayout={(sizes) => {
+								setPanel({ panel: "tools", size: sizes[0] ?? panels.tools });
+								setPanel({ panel: "preview", size: sizes[1] ?? panels.preview });
+							}}
+						>
+							<ResizablePanel defaultSize={panels.tools} minSize={18} maxSize={50} className="min-w-0">
+								<AssetsPanel />
+							</ResizablePanel>
+							<ResizableHandle withHandle />
+							<ResizablePanel defaultSize={panels.preview} minSize={40} className="min-h-0 min-w-0 flex-1">
+								<PreviewPanel
+									overlayControls={overlayControls}
+									overlayInstances={overlaySource.instances}
+									onOverlayVisibilityChange={setOverlayVisibility}
+								/>
+							</ResizablePanel>
+						</ResizablePanelGroup>
 					</ResizablePanel>
-
 					<ResizableHandle withHandle />
-
-					<ResizablePanel
-						defaultSize={panels.preview}
-						minSize={30}
-						className="min-h-0 min-w-0 flex-1"
-					>
-						<PreviewPanel
-							overlayControls={overlayControls}
-							overlayInstances={overlaySource.instances}
-							onOverlayVisibilityChange={setOverlayVisibility}
-						/>
-					</ResizablePanel>
-
-					<ResizableHandle withHandle />
-
-					<ResizablePanel
-						defaultSize={panels.properties}
-						minSize={15}
-						maxSize={55}
-						className="min-w-0"
-					>
-						<RightPanel />
+					<ResizablePanel defaultSize={panels.timeline} minSize={15} maxSize={70} className="min-h-0 pb-3 pl-3">
+						<Timeline />
 					</ResizablePanel>
 				</ResizablePanelGroup>
 			</ResizablePanel>
-
 			<ResizableHandle withHandle />
-
-			<ResizablePanel
-				defaultSize={panels.timeline}
-				minSize={15}
-				maxSize={70}
-				className="min-h-0 px-3 pb-3"
-			>
-				<Timeline />
+			<ResizablePanel defaultSize={panels.properties} minSize={24} maxSize={50} className="min-w-0 pb-3">
+				<RightPanel />
 			</ResizablePanel>
 		</ResizablePanelGroup>
 	);
