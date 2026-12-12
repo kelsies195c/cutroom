@@ -1,4 +1,30 @@
-# STATUS
+# Status — Cutroom
+Hackathon: Burn The Chat (OpenUI by Thesys) · Track: Application · Deadline: 21 Dec 2026 10:59 TR
+Idea: a browser video editor where each request previews the edit on the real timeline and gets its own generated tool.
+Working tree: clean · Last commit: cf7dbd6 (2026-12-12)
+
+## Works (verified 2026-12-12)
+- 5 surfaces, follow-ups, Apply/Discard/undo, save-as-tool on a 2nd project, Podcast cleanup: real model in Chrome
+- Real WebGPU preview (Chrome + Vulkan): tighten and vertical teaser; stale-frame bug fixed
+- typecheck 0 errors, vitest 26/26, `next build` without backend env
+## Not working / mocked / missing
+- Not deployed: no Amplify app, no DNS for the Cutroom site
+- Sample is TTS: the four "takes" sound the same, so best take has little to show
+- No demo video, X post or form yet
+## Phase
+Judge-ready (local) → Submission
+## Next 3
+1. Your two real videos → new sample (retakes with stumbles)
+2. Amplify app + env vars + DNS, then a smoke test on the live URL
+3. Record the demo (VIDEO.md), X post, submission form
+## Credits
+No paid cloud used. Model: about 35 calls during checks.
+## Log
+- 2026-12-12: built, all surfaces verified; polish pass; WebGPU check + compositor fix
+
+---
+
+## Verification details
 
 Checked on 2026-12-12 in a real Chrome (Chrome 158, Linux, no WebGPU adapter) against the dev server, with the real
 model (`qwen3-next-80b-instruct`) through `/api/ask`. Timeline state was read back from `EditorCore` after every step.
