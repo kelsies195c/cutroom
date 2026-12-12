@@ -7,6 +7,7 @@ import {
 	Folder03Icon,
 	Happy01Icon,
 	MagicWand05Icon,
+	Wrench01Icon,
 	TextIcon,
 	Settings01Icon,
 	SlidersHorizontalIcon,
@@ -16,6 +17,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 export const TAB_KEYS = [
 	"media",
+	"tools",
 	"text",
 	"stickers",
 	"effects",
@@ -37,6 +39,10 @@ export const tabs = {
 	media: {
 		icon: createHugeiconsIcon({ icon: Folder03Icon }),
 		label: "Media",
+	},
+	tools: {
+		icon: createHugeiconsIcon({ icon: Wrench01Icon }),
+		label: "Tools",
 	},
 	text: {
 		icon: createHugeiconsIcon({ icon: TextIcon }),

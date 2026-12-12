@@ -9,12 +9,14 @@ import { SettingsView } from "./views/settings";
 import { StickersView } from "@/stickers/components/assets-view";
 import { TextView } from "@/text/components/assets-view";
 import { EffectsView } from "@/effects/components/assets-view";
+import { SavedToolsView } from "@/cutroom/tools-panel";
 
 export function AssetsPanel() {
 	const { activeTab } = useAssetsPanelStore();
 
 	const viewMap: Record<Tab, React.ReactNode> = {
 		media: <MediaView />,
+		tools: <SavedToolsView />,
 		text: <TextView />,
 		stickers: <StickersView />,
 		effects: <EffectsView />,

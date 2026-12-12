@@ -66,6 +66,7 @@ import { DeleteProjectDialog } from "@/project/components/delete-project-dialog"
 import { ProjectInfoDialog } from "@/project/components/project-info-dialog";
 import { RenameProjectDialog } from "@/project/components/rename-project-dialog";
 import { cn } from "@/utils/ui";
+import { createSampleProject, SAMPLE_FLAG } from "@/cutroom/sample";
 const formatProjectDuration = ({
 	duration,
 }: {
@@ -102,6 +103,14 @@ export default function ProjectsPage() {
 		}
 	}, [editor.project]);
 
+	// Cutroom: on the very first visit, open the sample project so every surface works at once.
+	const router = useRouter();
+	useEffect(() => {
+		if (!isInitialized || isLoading) return;
+		if (editor.project.getSavedProjects().length || localStorage.getItem(SAMPLE_FLAG)) return;
+		createSampleProject(editor).then((id) => router.push(`/editor/${id}`));
+	}, [isInitialized, isLoading, editor, router]);
+
 	return (
 		<div className="bg-background min-h-screen">
 			<MigrationDialog />
@@ -131,6 +140,13 @@ export default function ProjectsPage() {
 					</div>
 				)}
 			</main>
+			<footer className="text-muted-foreground px-8 pb-6 text-xs">
+				Cutroom: every request becomes its own editing tool.{" "}
+				<a className="underline underline-offset-2" href="https://github.com/OpenCut-app/opencut-classic" target="_blank" rel="noreferrer">
+					Built on OpenCut (MIT)
+				</a>
+				.
+			</footer>
 		</div>
 	);
 }
@@ -146,8 +162,8 @@ function ProjectsHeader() {
 						<BreadcrumbList>
 							<BreadcrumbItem>
 								<BreadcrumbLink asChild>
-									<Link href="/" className="text-sm sm:text-base">
-										Home
+									<Link href="/projects" className="text-sm sm:text-base font-semibold">
+										Cutroom
 									</Link>
 								</BreadcrumbLink>
 							</BreadcrumbItem>
@@ -182,6 +198,7 @@ function ProjectsHeader() {
 
 				<div className="flex items-center gap-3 md:gap-4">
 					<SearchBar className="hidden md:block" />
+					<SampleProjectButton />
 					<NewProjectButton />
 				</div>
 			</div>
@@ -499,6 +516,21 @@ function SortDropdown({ children }: { children: React.ReactNode }) {
 				</DropdownMenuCheckboxItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
+	);
+}
+
+function SampleProjectButton() {
+	const editor = useEditor();
+	const router = useRouter();
+	return (
+		<Button
+			size="lg"
+			variant="outline"
+			className="flex px-5 md:px-6"
+			onClick={async () => router.push(`/editor/${await createSampleProject(editor)}`)}
+		>
+			Open the sample
+		</Button>
 	);
 }
 

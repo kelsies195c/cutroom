@@ -7,6 +7,7 @@ import { useRafLoop } from "@/hooks/use-raf-loop";
 import { useContainerSize } from "@/hooks/use-container-size";
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { CanvasRenderer } from "@/services/renderer/canvas-renderer";
+import { FallbackPreview } from "@/cutroom/fallback-preview";
 import { TICKS_PER_SECOND } from "@/wasm";
 import type { RootNode } from "@/services/renderer/nodes/root-node";
 import { buildScene } from "@/services/renderer/scene-builder";
@@ -321,7 +322,9 @@ function PreviewCanvas({
 											? "transparent"
 											: activeProject?.settings.background.color,
 								}}
-							/>
+							>
+								<FallbackPreview editor={editor} />
+							</div>
 								<PreviewOverlayLayer
 									instances={overlayInstances}
 									plane="under-interaction"

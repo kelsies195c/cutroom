@@ -115,8 +115,10 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 		if (range === "selection") return port.selection() ?? { from: 0, to: dur };
 		if (range === "intro") {
 			const segs = await baseSegs();
-			const b = segs.length ? suggestChapters(segs, dur).boundaries[1] : undefined;
-			return { from: 0, to: round2(Math.min(dur, Math.max(10, Math.min(60, b ?? dur * 0.25)))) };
+			// ponytail: intro = first ~30% (10–30 s), ending where the next line starts; chapters would be smarter
+			const target = Math.min(30, Math.max(10, dur * 0.3));
+			const next = segs.find((s) => s.tStart >= target);
+			return { from: 0, to: round2(Math.min(dur, next ? next.tStart : target)) };
 		}
 		return { from: 0, to: dur };
 	}

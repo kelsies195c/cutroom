@@ -30,7 +30,8 @@ import {
 	type ReactNode,
 } from "react";
 import { useContainerSize } from "@/hooks/use-container-size";
-import type { MediaTime } from "@/wasm";
+import { type MediaTime, TICKS_PER_SECOND } from "@/wasm";
+import { BASE_TIMELINE_PIXELS_PER_SECOND } from "@/timeline/scale";
 import type { ElementDragView, DropTarget } from "@/timeline";
 import { TimelineTrackContent } from "./timeline-track";
 import { TimelinePlayhead } from "./timeline-playhead";
@@ -204,6 +205,16 @@ export function Timeline() {
 	useEffect(() => {
 		setZoomLevelRef.current = setZoomLevel;
 	}, [setZoomLevel]);
+
+	// Cutroom: when media first lands on an empty timeline, zoom so the whole timeline fits the view.
+	const prevDurationRef = useRef(timelineDuration);
+	useEffect(() => {
+		if (prevDurationRef.current === 0 && timelineDuration > 0 && tracksContainerWidth) {
+			const seconds = timelineDuration / TICKS_PER_SECOND;
+			setZoomLevel(Math.max(minZoomLevel, (tracksContainerWidth * 0.92) / (seconds * BASE_TIMELINE_PIXELS_PER_SECOND)));
+		}
+		prevDurationRef.current = timelineDuration;
+	}, [timelineDuration, tracksContainerWidth, minZoomLevel, setZoomLevel]);
 
 	const saveScrollPositionRef = useRef(saveScrollPosition);
 	useEffect(() => {

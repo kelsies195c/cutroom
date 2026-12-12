@@ -1,0 +1,387 @@
+"use client";
+
+// The Ask panel: plain-words request -> the edit is previewed on the real timeline -> the model's control surface
+// streams in next to it. Controls re-run tools live (no model call). Apply / Discard / Save as tool.
+
+import { Renderer } from "@openuidev/react-lang";
+import { ArrowUp02Icon, Cancel01Icon, MagicWand05Icon, PinIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { toast } from "sonner";
+import { create } from "zustand";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useEditor } from "@/editor/use-editor";
+import { cn } from "@/utils/ui";
+import { TICKS_PER_SECOND } from "@/wasm";
+import { createEditorPort } from "./editor-port";
+import { errorText } from "./errors";
+import { generate } from "./generate";
+import { type Host, HostContext } from "./host";
+import { library } from "./library";
+import { fmtTime, seqDuration } from "./model";
+import { statementNames } from "./program";
+import { fillSampleProject, loadSampleMeta, SAMPLE_FLAG } from "./sample";
+import { makeTool, useSavedTools } from "./saved-tools";
+import { createTools } from "./tools";
+import { ensureTranscript, getTranscribeStatus, onTranscribeStatus, type TranscribeStatus } from "./transcripts";
+
+export const useRightPanel = create<{ tab: "ask" | "properties"; setTab: (t: "ask" | "properties") => void }>((set) => ({
+	tab: "ask",
+	setTab: (tab) => set({ tab }),
+}));
+
+const DEFAULT_SUGGESTIONS = [
+	"Tighten the intro",
+	"Pick the best take of the intro",
+	"Make YouTube chapters",
+	"Find where I talk about pricing and make clips",
+	"Make a 30-second vertical teaser",
+];
+
+const titleOf = (program: string | null) => program?.match(/root\s*=\s*Surface\(\s*"([^"]*)"/)?.[1] ?? "";
+const schema = library.toJSONSchema();
+const componentNames = Object.keys(library.components);
+
+type Surface = { program: string; title: string; source: "model" | "tool"; ms?: number; retried?: boolean; question?: string };
+
+export function AskPanel() {
+	const editor = useEditor();
+	const projectId = useEditor((e) => e.project.getActiveOrNull()?.metadata.id ?? null);
+	const port = useMemo(() => createEditorPort(editor), [editor]);
+	const session = useMemo(() => createTools(port), [port]);
+	const [, rerender] = useReducer((x: number) => x + 1, 0);
+	useEffect(() => {
+		const off = session.subscribe(rerender);
+		return () => void off();
+	}, [session]);
+
+	const [surface, setSurface] = useState<Surface | null>(null);
+	const [streamText, setStreamText] = useState<string | null>(null);
+	const [renderKey, setRenderKey] = useState(0);
+	const [busy, setBusy] = useState<string | null>(null);
+	const [error, setError] = useState<string | null>(null);
+	const [input, setInput] = useState("");
+	const [applied, setApplied] = useState(false);
+	const [naming, setNaming] = useState<string | null>(null);
+	const [recent, setRecent] = useState<Surface[]>([]);
+	const [suggestions, setSuggestions] = useState<string[]>(DEFAULT_SUGGESTIONS);
+	const [transcribe, setTranscribe] = useState<TranscribeStatus>(getTranscribeStatus());
+	const abortRef = useRef<AbortController | null>(null);
+	const pending = useSavedTools((s) => s.pending);
+	const runTool = useSavedTools((s) => s.run);
+	const saveTool = useSavedTools((s) => s.save);
+	const assets = useEditor((e) => e.media.getAssets());
+	const previewing = port.isPreviewing();
+	// Read-back hook for checks: the editor and the current tool session.
+	useEffect(() => {
+		Object.assign(window, { __cutroomEditor: editor, __cutroomSession: session, __cutroomTps: TICKS_PER_SECOND });
+	}, [editor, session]);
+
+	const host: Host = useMemo(
+		() => ({
+			mediaUrl: (id) => (id ? port.mediaUrl(id) : null),
+			primary: () => port.base().primary,
+			audio: (id) => port.audio(id),
+			setBefore: (b) => session.setBefore(b),
+			seek: (t) => port.seek(t),
+		}),
+		[port, session],
+	);
+
+	// The sample project fills itself on first open; uploads get a Whisper transcript.
+	useEffect(() => {
+		if (!projectId) return;
+		if (localStorage.getItem(SAMPLE_FLAG) === projectId && !editor.media.getAssets().length) {
+			setBusy("Loading the sample video…");
+			fillSampleProject(editor)
+				.then(() => loadSampleMeta().then((m) => m.suggestions?.length && setSuggestions(m.suggestions)))
+				.catch((err) => setError(errorText(err)))
+				.finally(() => setBusy(null));
+		} else if (localStorage.getItem(SAMPLE_FLAG) === projectId) {
+			loadSampleMeta()
+				.then((m) => m.suggestions?.length && setSuggestions(m.suggestions))
+				.catch(() => {});
+		}
+	}, [projectId, editor]);
+	useEffect(() => {
+		const off = onTranscribeStatus(setTranscribe);
+		return () => void off();
+	}, []);
+	useEffect(() => {
+		for (const a of assets) if (a.type === "video" || a.type === "audio") void ensureTranscript(a);
+	}, [assets]);
+
+	const context = useCallback(async () => {
+		const base = port.base();
+		const segs = await session.baseSegs();
+		const sel = port.selection();
+		const project = editor.project.getActiveOrNull();
+		const lines = segs.map((s) => `[${s.id}] ${fmtTime(s.tStart)} ${s.text}`).join("\n");
+		return [
+			`Project: ${project?.metadata.name ?? "Untitled"}. Main track: ${fmtTime(seqDuration(base.seq))}, ${base.seq.length} clip(s).`,
+			sel ? `Selection: ${fmtTime(sel.from)}-${fmtTime(sel.to)}.` : "No selection.",
+			segs.length ? `Transcript (segment id, timeline time, text):\n${lines}` : "No transcript yet.",
+		].join("\n");
+	}, [port, session, editor]);
+
+	const show = (s: Surface | null) => {
+		setSurface(s);
+		setStreamText(null);
+		setApplied(false);
+		setNaming(null);
+		setRenderKey((k) => k + 1);
+		if (s) setRecent((r) => [s, ...r.filter((x) => x.program !== s.program)].slice(0, 6));
+	};
+
+	const ask = async (question: string, fresh: boolean) => {
+		const q = question.trim();
+		if (!q || streamText !== null) return;
+		setError(null);
+		const base = !fresh && surface ? surface.program : null;
+		if (!base) {
+			await session.discard();
+			setSurface(null);
+			setRenderKey((k) => k + 1);
+		}
+		setInput("");
+		setApplied(false);
+		setStreamText("");
+		setBusy(base ? "Refining the screen…" : "Writing the screen…");
+		abortRef.current?.abort();
+		const ctrl = new AbortController();
+		abortRef.current = ctrl;
+		try {
+			const res = await generate({
+				question: q,
+				base,
+				context: await context(),
+				schema,
+				componentNames,
+				signal: ctrl.signal,
+				onPartial: (p) => setStreamText(p),
+				onRetry: (why) => {
+					console.info("[cutroom] self-heal retry:", why);
+					setBusy("Fixing the screen…");
+				},
+			});
+			const s: Surface = { program: res.program, title: titleOf(res.program) || q, source: "model", ms: res.ms, retried: res.retried, question: q };
+			console.info(`[cutroom] screen "${s.title}" in ${res.ms} ms${res.retried ? " (self-healed)" : ""}: ${statementNames(res.program).length} statements`);
+			(window as unknown as { __cutroom?: unknown }).__cutroom = { ...s, statements: statementNames(res.program) };
+			if (base) {
+				setSurface(s);
+				setStreamText(null);
+				setRecent((r) => [s, ...r.filter((x) => x.program !== base)].slice(0, 6));
+			} else show(s);
+		} catch (err) {
+			if (!ctrl.signal.aborted) setError(errorText(err));
+			setStreamText(null);
+		} finally {
+			setBusy(null);
+		}
+	};
+
+	// A saved tool clicked in the Tools sidebar: same program, this project's data, no model call.
+	useEffect(() => {
+		if (!pending) return;
+		runTool(null);
+		void session.discard().then(() => show({ program: pending.program, title: pending.name, source: "tool" }));
+	}, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
+
+	const onAction = useCallback(
+		(e: { type: string; params?: Record<string, unknown>; humanFriendlyMessage?: string }) => {
+			if (e.type === "Copy") {
+				const text = String(e.params?.text ?? "");
+				navigator.clipboard?.writeText(text).then(
+					() => toast.success("Copied", { description: text.split("\n").length > 1 ? `${text.split("\n").length} lines` : text.slice(0, 60) }),
+					() => toast.error("Couldn't copy"),
+				);
+			} else if (e.type === "Seek") port.seek(Number(e.params?.time) || 0);
+			else if (e.type === "continue_conversation" && e.humanFriendlyMessage) void ask(e.humanFriendlyMessage, false);
+		},
+		[port], // eslint-disable-line react-hooks/exhaustive-deps
+	);
+
+	const apply = async () => {
+		const r = (await session.apply()) as { applied: boolean };
+		if (r.applied) {
+			setApplied(true);
+			toast.success("Applied to the timeline", { description: "Undo with Ctrl+Z." });
+		}
+	};
+	const discard = async () => {
+		await session.discard();
+		show(null);
+		toast("Preview discarded", { description: "The timeline is back as it was." });
+	};
+
+	const program = streamText ?? surface?.program ?? null;
+	const streaming = streamText !== null;
+	const hasEdit = previewing || session.hasEdits();
+
+	return (
+		<HostContext.Provider value={host}>
+			<div className="panel bg-background flex h-full flex-col overflow-hidden rounded-sm border">
+				<div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
+					<HugeiconsIcon icon={MagicWand05Icon} className="text-primary size-4" />
+					<span className="text-sm font-semibold">Ask</span>
+					<span className="text-muted-foreground min-w-0 flex-1 truncate text-right text-[11px]">
+						{busy ??
+							(surface
+								? surface.source === "tool"
+									? "Saved tool · no model call"
+									: `Built in ${((surface.ms ?? 0) / 1000).toFixed(1)}s${surface.retried ? " · self-healed" : ""}`
+								: "")}
+					</span>
+				</div>
+
+				<div className="min-h-0 flex-1 overflow-y-auto p-3">
+					{transcribe && (
+						<div className="border-primary/30 bg-primary/5 mb-3 flex flex-col gap-1.5 rounded-md border p-2.5 text-xs">
+							<div className="flex justify-between gap-2">
+								<span className="truncate">
+									{transcribe.message} <span className="text-muted-foreground">{transcribe.name}</span>
+								</span>
+								{!transcribe.error && <span className="tabular-nums">{transcribe.progress}%</span>}
+							</div>
+							{transcribe.error ? <span className="text-destructive">{transcribe.error}</span> : <div className="bg-accent h-1 overflow-hidden rounded-full"><div className="bg-primary h-full transition-[width]" style={{ width: `${transcribe.progress}%` }} /></div>}
+						</div>
+					)}
+					{error && <p className="border-destructive/30 bg-destructive/10 mb-3 rounded-md border px-3 py-2 text-xs">{error}</p>}
+					{program ? (
+						<Renderer key={renderKey} response={program} library={library} isStreaming={streaming} toolProvider={session.tools} onAction={onAction as never}>
+							<Renderer.Content />
+						</Renderer>
+					) : (
+						<Welcome suggestions={suggestions} onPick={(s) => void ask(s, true)} recent={recent} onRecent={(s) => void session.discard().then(() => show(s))} disabled={!!busy && !streaming} />
+					)}
+				</div>
+
+				<div className="flex shrink-0 flex-col gap-2 border-t p-3">
+					{hasEdit && !streaming && (
+						<div className="flex items-center gap-2">
+							<span className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-xs", applied ? "text-constructive" : "text-caution")}>
+								<span className={cn("size-2 shrink-0 rounded-full", applied ? "bg-constructive" : "bg-caution animate-pulse")} />
+								{applied ? "Applied. Keep steering, or undo with Ctrl+Z" : session.isBefore() ? "Showing the original" : "Previewing on the timeline"}
+							</span>
+							{previewing && (
+								<>
+									<Button size="sm" variant="outline" onClick={discard}>
+										Discard
+									</Button>
+									<Button size="sm" onClick={apply}>
+										<HugeiconsIcon icon={Tick02Icon} /> Apply
+									</Button>
+								</>
+							)}
+						</div>
+					)}
+					{surface && !streaming && (
+						<div className="flex items-center gap-2">
+							{naming === null ? (
+								<>
+									<span className="text-muted-foreground min-w-0 flex-1 truncate text-[11px]">{surface.title}</span>
+									<Button size="sm" variant="ghost" onClick={() => setNaming(surface.title)} className="h-7">
+										<HugeiconsIcon icon={PinIcon} /> Save as tool
+									</Button>
+								</>
+							) : (
+								<form
+									className="flex flex-1 items-center gap-2"
+									onSubmit={async (e) => {
+										e.preventDefault();
+										const t = makeTool(naming, surface.program, editor.project.getActiveOrNull()?.metadata.name);
+										await saveTool(t);
+										setNaming(null);
+										toast.success(`“${t.name}” saved to Tools`, { description: "Run it on any project from the Tools tab. No model call." });
+									}}
+								>
+									<Input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} className="h-7 text-xs" aria-label="Tool name" />
+									<Button size="sm" type="submit" className="h-7">
+										Save
+									</Button>
+									<Button size="icon" variant="ghost" type="button" onClick={() => setNaming(null)} aria-label="Cancel">
+										<HugeiconsIcon icon={Cancel01Icon} />
+									</Button>
+								</form>
+							)}
+						</div>
+					)}
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							void ask(input, !surface);
+						}}
+						className="flex flex-col gap-1.5"
+					>
+						{surface && (
+							<div className="flex items-center gap-1.5 text-[11px]">
+								<span className="text-muted-foreground">Refining</span>
+								<span className="bg-accent max-w-[60%] truncate rounded-sm px-1.5 py-0.5 font-medium">{surface.title}</span>
+								<button type="button" className="text-muted-foreground hover:text-foreground ml-auto underline-offset-2 hover:underline" onClick={() => void discard()}>
+									New request
+								</button>
+							</div>
+						)}
+						<div className="bg-accent/40 focus-within:ring-ring flex items-end gap-2 rounded-md border p-1.5 focus-within:ring-1">
+							<textarea
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.shiftKey) {
+										e.preventDefault();
+										void ask(input, !surface);
+									}
+								}}
+								rows={2}
+								placeholder={surface ? "Refine it: “make it 20 seconds”, “be more aggressive”…" : "Ask for an edit: “tighten the intro”…"}
+								className="placeholder:text-muted-foreground max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1 text-sm outline-none"
+								aria-label="Ask for an edit"
+							/>
+							<Button type="submit" size="icon" disabled={!input.trim() || streaming} aria-label="Send">
+								<HugeiconsIcon icon={ArrowUp02Icon} />
+							</Button>
+						</div>
+					</form>
+				</div>
+			</div>
+		</HostContext.Provider>
+	);
+}
+
+function Welcome({ suggestions, onPick, recent, onRecent, disabled }: { suggestions: string[]; onPick: (s: string) => void; recent: Surface[]; onRecent: (s: Surface) => void; disabled: boolean }) {
+	return (
+		<div className="flex flex-col gap-4">
+			<div className="flex flex-col gap-1">
+				<h2 className="text-base font-semibold">Every request becomes its own tool</h2>
+				<p className="text-muted-foreground text-xs leading-relaxed">
+					Ask for an edit in plain words. Cutroom makes it on the timeline first, then builds the controls for that one job: players, dials, chips, trim
+					handles. Steer it live, then Apply.
+				</p>
+			</div>
+			<div className="flex flex-col gap-1.5">
+				{suggestions.map((s) => (
+					<button
+						key={s}
+						type="button"
+						disabled={disabled}
+						onClick={() => onPick(s)}
+						className="hover:bg-accent hover:border-primary/40 rounded-md border px-3 py-2 text-left text-sm transition-colors disabled:opacity-50"
+					>
+						{s}
+					</button>
+				))}
+			</div>
+			{recent.length > 0 && (
+				<div className="flex flex-col gap-1.5">
+					<span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">This session</span>
+					{recent.map((r) => (
+						<button key={r.program} type="button" onClick={() => onRecent(r)} className="text-muted-foreground hover:text-foreground truncate text-left text-xs">
+							↺ {r.title}
+						</button>
+					))}
+				</div>
+			)}
+		</div>
+	);
+}
