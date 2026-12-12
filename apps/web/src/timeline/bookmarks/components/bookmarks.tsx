@@ -86,7 +86,9 @@ export function TimelineBookmarksRow({
 			className="relative flex-1 overflow-hidden"
 			style={{ height: TIMELINE_BOOKMARK_ROW_HEIGHT_PX }}
 		>
-			{/* Cutroom: a div, not a button: bookmarks inside are buttons (nested buttons are invalid HTML) */}
+			{/* Cutroom: a div, not a button: bookmarks inside are buttons (nested buttons are invalid HTML).
+			    Clicking the ruler to seek is a mouse shortcut; the playhead has keyboard controls. */}
+			{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions */}
 			<div
 				role="group"
 				className="relative w-full cursor-default select-none border-0 bg-transparent p-0"

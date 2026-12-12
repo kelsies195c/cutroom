@@ -445,28 +445,14 @@ export function SortableListView({ props, renderNode }: R) {
 	const shown = [...order, ...ids.filter((id) => !order.includes(id))];
 	const [drag, setDrag] = useState<string | null>(null);
 	const [over, setOver] = useState<string | null>(null);
-	const seenRef = useRef(new Set<string>());
 	return (
 		<ol className="flex flex-col gap-2">
 			{shown.map((id, pos) => {
 				const idx = ids.indexOf(id);
-				const fresh = !seenRef.current.has(id);
-				if (fresh) seenRef.current.add(id);
 				return (
 					<li
 						key={id}
 						draggable
-						tabIndex={0}
-						aria-label={`Shot ${pos + 1}. Alt+Up or Alt+Down to move`}
-						onKeyDown={(e) => {
-							if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
-							e.preventDefault();
-							const to = pos + (e.key === "ArrowUp" ? -1 : 1);
-							if (to < 0 || to >= shown.length) return;
-							const next = [...shown];
-							[next[pos], next[to]] = [next[to], next[pos]];
-							field.setValue(next);
-						}}
 						onDragStart={(e) => {
 							setDrag(id);
 							e.dataTransfer.effectAllowed = "move";
@@ -488,13 +474,27 @@ export function SortableListView({ props, renderNode }: R) {
 							setDrag(null);
 							setOver(null);
 						}}
-						className={cn("group relative flex gap-2", fresh && "cutroom-land", drag === id && "opacity-40", over === id && drag !== id && "before:bg-primary before:absolute before:-top-1.5 before:right-0 before:left-0 before:h-0.5")}
-						style={fresh ? { animationDelay: `${pos * 380}ms` } : undefined}
+						className={cn("group relative flex gap-2 cutroom-land", drag === id && "opacity-40", over === id && drag !== id && "before:bg-primary before:absolute before:-top-1.5 before:right-0 before:left-0 before:h-0.5")}
+						// the landing animation runs once, when a shot's row mounts; staggered like the timeline landing
+						style={{ animationDelay: `${pos * 380}ms` }}
 					>
-						<span className="text-muted-foreground flex w-5 shrink-0 cursor-grab flex-col items-center pt-3 text-xs select-none" aria-label="Drag to reorder">
+						<button
+							type="button"
+							className="text-muted-foreground focus-visible:ring-ring flex w-5 shrink-0 cursor-grab flex-col items-center rounded-sm pt-3 text-xs outline-none select-none focus-visible:ring-1"
+							aria-label={`Shot ${pos + 1}: drag, or press Up/Down to move`}
+							onKeyDown={(e) => {
+								if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+								e.preventDefault();
+								const to = pos + (e.key === "ArrowUp" ? -1 : 1);
+								if (to < 0 || to >= shown.length) return;
+								const next = [...shown];
+								[next[pos], next[to]] = [next[to], next[pos]];
+								field.setValue(next);
+							}}
+						>
 							<span className="font-semibold tabular-nums">{pos + 1}</span>
 							<span aria-hidden className="opacity-50 group-hover:opacity-100">⋮⋮</span>
-						</span>
+						</button>
 						<div className="min-w-0 flex-1">{renderNode(kids[idx])}</div>
 					</li>
 				);

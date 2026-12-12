@@ -236,6 +236,8 @@ export function TrimStripView({ props }: R) {
 		setLocal(null);
 	};
 	return (
+		// biome-ignore lint/a11y/useKeyWithClickEvents: only stops a click on the trim strip from toggling an enclosing Pick
+		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 		<div className="flex flex-col gap-1" onClick={(e) => e.stopPropagation()}>
 			<div ref={box} className="bg-accent/30 relative h-9 touch-none overflow-hidden rounded-sm border select-none" onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp}>
 				<Bars peaks={peaks} />

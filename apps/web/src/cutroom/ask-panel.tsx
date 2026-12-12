@@ -93,6 +93,7 @@ export function AskPanel() {
 	useEffect(() => {
 		if (!projectId) return;
 		if (localStorage.getItem(SAMPLE_FLAG) === projectId && !editor.media.getAssets().length) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect -- shows the one-time sample download
 			setBusy("Loading the sample video…");
 			fillSampleProject(editor)
 				.then(() => loadSampleMeta().then((m) => m.suggestions?.length && setSuggestions(m.suggestions)))
@@ -291,6 +292,7 @@ export function AskPanel() {
 								toast.success(`“${t.name}” saved to Tools`, { description: "Run it on any project from the Tools tab. No model call." });
 							}}
 						>
+							{/* eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the user's own click on "Save as tool" */}
 							<Input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} className="h-7 text-xs" aria-label="Tool name" />
 							<Button size="sm" type="submit" className="h-7">
 								Save

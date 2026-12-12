@@ -8,7 +8,7 @@ const arr = (items: unknown, description?: string) => ({ type: "array", items, .
 
 const RANGE = s(
 	"object|string",
-	'what part of the timeline: {from, to} in timeline seconds, "selection" (the clips the user selected), "intro" (up to the first topic change) or "all" (default)',
+	'what part of the timeline: {from, to} in timeline seconds, {first: N} or {last: N} seconds, "selection" (the clips the user selected), "intro" (the opening ~30%) or "all" (default)',
 );
 const PICK = arr(s("number"), "optional: transcript segment ids YOU chose from the transcript in the context. Leave out to let the tool choose.");
 const CLIP = obj({ id: s("string"), start: s("number", "source seconds"), end: s("number"), label: s("string") });

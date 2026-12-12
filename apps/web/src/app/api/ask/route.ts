@@ -132,7 +132,7 @@ export async function POST(req: Request) {
 				}
 				console.info(`[cutroom] reply #${n}: ${chars} chars in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 			} catch (err) {
-				console.error(`[cutroom] reply #${n} failed mid-stream: ${abort.signal.aborted ? "timeout" : (err as Error).message}`);
+				console.error(`[cutroom] reply #${n} failed mid-stream: ${abort.signal.aborted ? "timeout" : err instanceof Error ? err.message : String(err)}`);
 				controller.enqueue(encoder.encode(`\n${STREAM_ERROR}${abort.signal.aborted ? "timeout" : "provider"}\n`));
 			} finally {
 				clearTimeout(idle);

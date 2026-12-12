@@ -92,5 +92,15 @@ export default [
 			"react/prop-types": "off",
 		},
 	},
+	{
+		// Cutroom's renderers take props the model writes (untyped JSON by design), and its pure helpers use
+		// positional params like the OpenUI APIs they sit next to. Upstream's style rules for its own code stay on.
+		files: ["apps/web/src/cutroom/**/*.{ts,tsx}"],
+		rules: {
+			"opencut/prefer-object-params": "off",
+			"@typescript-eslint/no-unsafe-type-assertion": "off",
+			"@typescript-eslint/no-explicit-any": "off",
+		},
+	},
 	scopeToWebFiles(eslintConfigPrettier),
 ];

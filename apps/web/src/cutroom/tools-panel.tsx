@@ -19,7 +19,7 @@ export function SavedToolsView() {
 		<div className="flex h-full flex-col gap-3 overflow-y-auto p-3">
 			<div className="flex flex-col gap-1">
 				<h3 className="text-sm font-semibold">Tools</h3>
-				<p className="text-muted-foreground text-xs leading-relaxed">Screens you saved from Ask. Run one on this project: it uses this video's data, with no model call.</p>
+				<p className="text-muted-foreground text-xs leading-relaxed">Screens you saved from Ask. Run one on this project: it uses this video&apos;s data, with no model call.</p>
 			</div>
 			{tools.map((t) => (
 				<div key={t.id} className="hover:border-primary/40 flex flex-col gap-2 rounded-md border p-2.5 transition-colors">

@@ -110,7 +110,9 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 	async function resolveRange(range: unknown): Promise<{ from: number; to: number }> {
 		const dur = seqDuration(port.base().seq);
 		if (range && typeof range === "object") {
-			const r = range as { from?: unknown; to?: unknown };
+			const r = range as { from?: unknown; to?: unknown; first?: unknown; last?: unknown };
+			if (r.last !== undefined) return { from: Math.max(0, dur - num(r.last, dur)), to: dur };
+			if (r.first !== undefined) return { from: 0, to: Math.min(dur, num(r.first, dur)) };
 			const from = Math.max(0, Math.min(dur, num(r.from, 0)));
 			return { from, to: Math.max(from, Math.min(dur, num(r.to, dur))) };
 		}
