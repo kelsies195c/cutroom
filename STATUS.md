@@ -4,24 +4,26 @@ Idea: a browser video editor where each request previews the edit on the real ti
 Working tree: clean · Last commit: see `git log` (2026-12-12)
 
 ## Works (verified 2026-12-12)
+- Live on AWS Amplify: https://main.dwwyop1fzt7ok.amplifyapp.com; sample opens, "tighten" with the real model in 2.0 s, WebGPU preview, Discard restores
 - Sample is a real NASA interview (public domain); all 5 surfaces, the follow-up, Apply/undo and save-as-tool on a
   second NASA video re-verified with the real model on the WebGPU preview (see "NASA sample check")
 - Real WebGPU preview (Chrome + Vulkan); stale-frame bug fixed
 - typecheck 0 errors, vitest 27/27, `next build` without backend env
 ## Not working / mocked / missing
-- Not deployed: no Amplify app yet (the default amplifyapp.com address will be the link)
 - Best take on the sample has two versions of one point (short/long, answers to two related questions), not
   stumbled retakes of a single line; a raw recording with retakes would show it better
 - No demo video, X post or form yet
 ## Phase
-Judge-ready (local) → Submission
+Deployed → Submission
 ## Next 3
-1. Amplify app + env vars + DNS, then a smoke test on the live URL
-2. Record the demo (VIDEO.md), X post, submission form
+1. Watch the demo (demo-out/cutroom-story.mp4) and approve it, or list fixes
+2. X post with the video + submission form (from kelsie's account)
 3. Optional: your own raw recording with real retakes as the sample
+
 ## Credits
 No paid cloud used. Model: about 45 calls during checks.
 ## Log
+- 2026-12-12: deployed to Amplify (eu-central-1), live check passed
 - 2026-12-12: built, all surfaces verified; polish pass; WebGPU check + compositor fix
 - 2026-12-12: TTS sample replaced with NASA OSIRIS-REx interviews; surfaces re-verified
 

@@ -9,7 +9,7 @@ import React from 'react';
 import {AbsoluteFill, Easing, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 
 // The live address for the end card (e.g. the Amplify URL); empty hides the line.
-const SITE_URL = '';
+const SITE_URL = 'main.dwwyop1fzt7ok.amplifyapp.com';
 
 export const FPS = 30;
 export const W = 1920;
