@@ -29,7 +29,11 @@ The archived upstream did not typecheck (13 errors from a half-finished refactor
 - `app/editor/[project_id]/page.tsx`: the right panel is Cutroom's `RightPanel` (Ask | Properties tabs; upstream's
   Properties panel unchanged inside it) and may grow to 55%; removed the "OpenCut Beta" onboarding modal; the
   degraded-renderer banner text says Cutroom.
-- `panels/layout.ts`: default sizes favour the Ask panel (tools 20, preview 45, right 35; main 62 / timeline 38).
+- `app/editor/[project_id]/page.tsx` + `panels/layout.ts`: the Ask/Properties panel runs the full height on the right (34%);
+  assets (30%) and preview (70%) share the left column above the timeline (60/40). `editor/panel-store.ts` persists under a
+  new key, `cutroom-panel-sizes`, since the percentages mean something else now.
+- `core/managers/save-manager.ts`: no save at all while paused (a preview is on the timeline), including `flush()` from
+  `prepareExit`; `resume()` saves what is pending.
 - `components/editor/panels/assets/assets-panel-store.tsx`, `index.tsx`: a "Tools" tab (saved tools).
 - `components/editor/editor-header.tsx`: Cutroom mark instead of the OpenCut logo, "Cutroom · built on OpenCut
   (MIT)" credit, the Discord link replaced by the OpenCut repo link.
