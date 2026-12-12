@@ -62,7 +62,7 @@ mapped onto the cut timeline (`podcast.png`).
 | Check | Result |
 |---|---|
 | `bun run typecheck` (apps/web) | ✅ 0 errors |
-| `bun run test` (vitest) | ✅ 25 tests in 4 files: model (sequence math, silences, takes, search, chapters, storyboard), tools on a fake EditorCore port, guard + self-heal + follow-up merge, saved tools save/load |
+| `bun run test` (vitest) | ✅ 26 tests in 4 files: model (sequence math, silences, takes, search, chapters, storyboard), tools on a fake EditorCore port, guard + self-heal + follow-up merge, saved tools save/load |
 | `next build` with no backend env | ✅ passes; `/projects` 200, `/` → 307 `/projects`, `/api/ask` 503 "not configured" |
 | `eslint` | Cutroom files clean. Upstream has 96 errors in files Cutroom never touched, plus 3 pre-existing lines in `bookmarks.tsx` and a few in `projects/page.tsx` (upstream lines). Upstream style rules (`prefer-object-params`, `no-unsafe-type-assertion`, `no-explicit-any`) are switched off for `src/cutroom` only, see `eslint.config.mjs` |
 
@@ -71,7 +71,28 @@ mapped onto the cut timeline (`podcast.png`).
 - No WebGPU in the test Chrome, so the preview was checked with Cutroom's fallback video (main track only).
 - The best-take sample's four takes are the same TTS line, so stumble tags are mostly "clean"; a real recording
   shows fillers/repeats (covered by a unit test).
-- Moment cards can be long on narrow screens; the Ask panel scrolls.
+
+## Polish pass (12 Dec)
+
+A judge-eyed pass over every surface (shots `docs/shots/polish-*.png`, before vs after):
+
+- **Layout:** the Ask panel now runs the full height on the right; the generated surface had ~200px between
+  the footer and the timeline before (`polish-before-*` vs `polish-after-*`).
+- **Data safety:** a reload or tab close during a preview no longer saves the previewed timeline (the exit
+  thumbnail `flush()` ignored the save pause). Checked: teaser preview 29.6s → reload → 65.8s original.
+- **Model slip:** `$x = Query(...)` (seen live) made the teaser empty and previewed an empty timeline; it is
+  renamed to `x = Query(...)` before use (test added), and an empty storyboard leaves the timeline alone.
+- **Generic views:** tags and buttons keep their size inside a Row (were full-width bars); `primary` buttons and
+  Apply use the brand blue (were grey); players show a frame just after the fade-in (Take 1 was black), cap
+  their height and keep the label while playing; the transcript strip prints text only where it fits;
+  `lead` text is a 3-line pull quote; chapter title inputs fill the row.
+- **States:** a skeleton and a busy bar while the model writes (`polish-streaming.png`); the welcome screen
+  shows the Ask → Preview → Steer → Apply steps (`polish-welcome.png`).
+- **Prompt:** the teaser example uses a compact storyboard card (player beside quote + trim), so cards are
+  about half as tall (`polish-after-teaser-live.png`, real model, 8 shots, 28.1s).
+
+Left: the fallback preview shows the sample's black fade-in frame at 0:00 (only without WebGPU); on the
+fresh sample, which still has its four takes, chapter picks from the old transcript bunch up (data, not UI).
 
 ## To do (you)
 
