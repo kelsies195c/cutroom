@@ -66,6 +66,7 @@ export function AskPanel() {
 	const [naming, setNaming] = useState<string | null>(null);
 	const [recent, setRecent] = useState<Surface[]>([]);
 	const [suggestions, setSuggestions] = useState<string[]>(DEFAULT_SUGGESTIONS);
+	const [credit, setCredit] = useState("");
 	const [transcribe, setTranscribe] = useState<TranscribeStatus>(getTranscribeStatus());
 	const abortRef = useRef<AbortController | null>(null);
 	const pending = useSavedTools((s) => s.pending);
@@ -92,16 +93,20 @@ export function AskPanel() {
 	// The sample project fills itself on first open; uploads get a Whisper transcript.
 	useEffect(() => {
 		if (!projectId) return;
+		const useMeta = (m: { suggestions?: string[]; credit?: string }) => {
+			if (m.suggestions?.length) setSuggestions(m.suggestions);
+			setCredit(m.credit ?? "");
+		};
 		if (localStorage.getItem(SAMPLE_FLAG) === projectId && !editor.media.getAssets().length) {
 			// eslint-disable-next-line react-hooks/set-state-in-effect -- shows the one-time sample download
 			setBusy("Loading the sample video…");
 			fillSampleProject(editor)
-				.then(() => loadSampleMeta().then((m) => m.suggestions?.length && setSuggestions(m.suggestions)))
+				.then(() => loadSampleMeta().then(useMeta))
 				.catch((err) => setError(errorText(err)))
 				.finally(() => setBusy(null));
 		} else if (localStorage.getItem(SAMPLE_FLAG) === projectId) {
 			loadSampleMeta()
-				.then((m) => m.suggestions?.length && setSuggestions(m.suggestions))
+				.then(useMeta)
 				.catch(() => {});
 		}
 	}, [projectId, editor]);
@@ -264,7 +269,7 @@ export function AskPanel() {
 					{streaming ? (
 						<Building early={!program} />
 					) : program ? null : (
-						<Welcome suggestions={suggestions} onPick={(s) => void ask(s, true)} recent={recent} onRecent={(s) => void session.discard().then(() => show(s))} disabled={!!busy && !streaming} />
+						<Welcome suggestions={suggestions} credit={credit} onPick={(s) => void ask(s, true)} recent={recent} onRecent={(s) => void session.discard().then(() => show(s))} disabled={!!busy && !streaming} />
 					)}
 				</div>
 
@@ -385,7 +390,7 @@ const STEPS = [
 	["Apply", "or discard, undo works"],
 ];
 
-function Welcome({ suggestions, onPick, recent, onRecent, disabled }: { suggestions: string[]; onPick: (s: string) => void; recent: Surface[]; onRecent: (s: Surface) => void; disabled: boolean }) {
+function Welcome({ suggestions, credit, onPick, recent, onRecent, disabled }: { suggestions: string[]; credit: string; onPick: (s: string) => void; recent: Surface[]; onRecent: (s: Surface) => void; disabled: boolean }) {
 	return (
 		<div className="flex flex-col gap-5">
 			<div className="flex flex-col gap-1.5">
@@ -418,6 +423,7 @@ function Welcome({ suggestions, onPick, recent, onRecent, disabled }: { suggesti
 						<HugeiconsIcon icon={ArrowUp02Icon} className="text-muted-foreground group-hover:text-primary size-3.5 shrink-0 rotate-45" />
 					</button>
 				))}
+				{credit && <span className="text-muted-foreground text-[10px] leading-snug">{credit}</span>}
 			</div>
 			{recent.length > 0 && (
 				<div className="flex flex-col gap-1.5">

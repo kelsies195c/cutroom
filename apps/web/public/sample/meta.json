@@ -1,17 +1,17 @@
 {
-	"title": "Spotter launch voiceover (sample)",
+	"title": "OSIRIS-REx interview (sample)",
 	"video": "sample.mp4",
 	"transcript": "transcript.json",
-	"durationSec": 65.85,
+	"durationSec": 230.02,
 	"width": 1280,
 	"height": 720,
 	"fps": 30,
-	"credit": "Sample footage: Spotter demo voiceover, generated for this project.",
+	"credit": "Sample: NASA/Goddard interview with Jason Dworkin, OSIRIS-REx (public domain). NASA does not endorse Cutroom.",
 	"suggestions": [
-		"Tighten the intro and cut the long pauses",
-		"Pick the best take of \"Your plan says bench press\" and remove the others",
+		"Tighten it and cut the long pauses",
+		"Pick the best take of \"Bennu preserves the history of the solar system\" and remove the others",
 		"Make YouTube chapters for this video",
-		"Find every app feature I show and make clips",
+		"Find where he talks about meteorites and make clips",
 		"Make a 30-second vertical teaser"
 	]
 }

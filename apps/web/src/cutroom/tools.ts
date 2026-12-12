@@ -237,7 +237,8 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 					.map((p) => ({ t: startOf(p), title: String(p.title ?? "").trim() }))
 					.filter((p): p is { t: number; title: string } => typeof p.t === "number")
 					.sort((a, b) => a.t - b.t);
-				if (rows.length && rows[0].t > 0.5) rows.unshift({ t: 0, title: "Intro" });
+				// a first pick within the opening seconds is the start; an "Intro" chapter that short is useless
+				if (rows.length && rows[0].t > 5) rows.unshift({ t: 0, title: "Intro" });
 				if (rows.length) rows[0].t = 0;
 				res = { boundaries: rows.map((r) => round2(r.t)), titles: rows.map((r) => r.title) };
 			} else res = suggestChapters(segs, dur, typeof count === "number" ? count : undefined);
@@ -361,7 +362,8 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			}
 			// titles not edited yet: take the suggested title at that boundary
 			const rows = b.map((x, i) => ({ t: x, title: t[i] || titleAt.get(round2(x)) || chapterSuggestion?.titles[i] || `Chapter ${i + 1}` })).sort((x, y) => x.t - y.t);
-			if (rows.length && rows[0].t > 0.5) rows.unshift({ t: 0, title: "Intro" });
+			// a first pick within the opening seconds is the start; an "Intro" chapter that short is useless
+				if (rows.length && rows[0].t > 5) rows.unshift({ t: 0, title: "Intro" });
 			if (rows.length) rows[0].t = 0;
 			const base = port.base().seq;
 			layers = { ...layers, markers: rows.map((r) => ({ time: r.t, note: r.title, ...(() => { const s = toSource(base, r.t); return s ? { assetId: s.assetId, src: s.t } : {}; })() })) };

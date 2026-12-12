@@ -48,11 +48,21 @@ describe("silence detection", () => {
 });
 
 describe("takes", () => {
-	it("groups the four intro takes and picks a best one", () => {
-		const groups = findTakes(SAMPLE.segments, { phrase: "Your plan says bench press" });
+	it("groups a short and a long take of the same answer (real interview) and picks one", () => {
+		const groups = findTakes(SAMPLE.segments, { phrase: "Bennu preserves the history of the solar system" });
 		expect(groups).toHaveLength(1);
-		expect(groups[0].takes).toHaveLength(4);
+		expect(groups[0].takes).toHaveLength(2);
+		// a take is the whole answer: every sentence up to the next real pause
+		expect(groups[0].takes[0].end).toBeGreaterThan(65);
 		expect(groups[0].takes.map((t) => t.id)).toContain(groups[0].bestId);
+		expect(groups[0].takes[0].notes).not.toContain("incomplete");
+	});
+	it("does not group different answers that merely share words", () => {
+		const segs = [
+			{ id: 0, start: 0, end: 5, text: "Asteroids are a time capsule of the early solar system." },
+			{ id: 1, start: 7, end: 12, text: "The spacecraft will map the asteroid with two lasers." },
+		];
+		expect(findTakes(segs)).toHaveLength(0);
 	});
 	it("flags stumbles", () => {
 		const segs = [
@@ -66,10 +76,10 @@ describe("takes", () => {
 });
 
 describe("search and chapters", () => {
-	it("finds the rest timer line and drops synonym-only grazes", () => {
-		const m = searchSegments(SAMPLE.segments, "rest timer");
+	it("finds the meteorite contamination moment and drops synonym-only grazes", () => {
+		const m = searchSegments(SAMPLE.segments, "Antarctica");
 		expect(m).toHaveLength(1);
-		expect(m[0].quote).toMatch(/rest timer/);
+		expect(m[0].quote).toMatch(/Antarctica/);
 	});
 	it("suggests at least three chapters starting at 0", () => {
 		const timed = mapSegments(seq, SAMPLE.segments, "a");

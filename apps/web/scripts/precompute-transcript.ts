@@ -4,7 +4,7 @@
  *
  * Usage (from the monorepo root, Node 22+; on Node 23.6+ type stripping is on by default):
  *   node --experimental-strip-types apps/web/scripts/precompute-transcript.ts <video> <out.json> \
- *     [--model whisper-small] [--gap 1.0] [--words] [--debug]
+ *     [--model whisper-small] [--gap 1.0] [--words] [--sentences] [--debug]
  *
  * On a memory-constrained machine:
  *   systemd-run --user --scope -q -p MemoryMax=4G nice node --experimental-strip-types \
@@ -50,12 +50,13 @@ type Segment = {
 
 const SR = 16000;
 const FRAME = 320; // 20 ms RMS frames
-const SENTENCE_GAP = 0.5;
-const LONG_SEGMENT = 10;
+// --sentences: split at every sentence end once a segment is 2.5 s long (for talks with no pauses between sentences)
+let SENTENCE_GAP = 0.5;
+let LONG_SEGMENT = 10;
 
 function parseArgs(argv: string[]) {
 	const positional: string[] = [];
-	const opts = { model: "whisper-small", gap: 1.0, words: false, debug: false, decoder: "q8" };
+	const opts = { model: "whisper-small", gap: 1.0, words: false, debug: false, decoder: "q8", sentences: false };
 	for (let i = 0; i < argv.length; i++) {
 		const a = argv[i];
 		if (a === "--model") opts.model = argv[++i];
@@ -63,11 +64,12 @@ function parseArgs(argv: string[]) {
 		else if (a === "--decoder") opts.decoder = argv[++i];
 		else if (a === "--words") opts.words = true;
 		else if (a === "--debug") opts.debug = true;
+		else if (a === "--sentences") opts.sentences = true;
 		else positional.push(a);
 	}
 	if (positional.length !== 2) {
 		console.error(
-			"usage: precompute-transcript.ts <video> <out.json> [--model whisper-small] [--gap 1.0] [--words] [--debug]",
+			"usage: precompute-transcript.ts <video> <out.json> [--model whisper-small] [--gap 1.0] [--words] [--sentences] [--debug]",
 		);
 		process.exit(2);
 	}
@@ -218,6 +220,10 @@ function finalize(raw: { start: number; end: number; text: string; words?: Word[
 
 async function main() {
 	const args = parseArgs(process.argv.slice(2));
+	if (args.sentences) {
+		SENTENCE_GAP = 0;
+		LONG_SEGMENT = 2.5;
+	}
 	const { hf, english } = resolveModel(args.model);
 	const pcm = await decodePcm(args.input);
 	const duration = pcm.length / SR;

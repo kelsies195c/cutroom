@@ -9,7 +9,8 @@ import { normalizeSegments, setTranscript } from "./transcripts";
 
 export type SampleMeta = { title: string; video: string; transcript: string; durationSec: number; suggestions: string[]; credit?: string };
 
-export const SAMPLE_FLAG = "cutroom.sample";
+// v2: the NASA interview sample (v1 was a generated voiceover)
+export const SAMPLE_FLAG = "cutroom.sample.v2";
 export const loadSampleMeta = async (): Promise<SampleMeta> => (await fetch("/sample/meta.json")).json();
 
 /** Create the sample project and return its id. */

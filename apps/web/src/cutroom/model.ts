@@ -134,7 +134,8 @@ export function detectSilences(
 		db[i] = 10 * Math.log10(sum / win + 1e-10);
 	}
 	const sorted = Array.from(db).sort((x, y) => x - y);
-	const floor = sorted[Math.floor(n * 0.1)];
+	// 5th percentile: an interview can be under 10% silence, and a higher percentile would land on speech
+	const floor = sorted[Math.floor(n * 0.05)];
 	const speech = sorted[Math.floor(n * 0.9)];
 	const thr = thresholdDb ?? (speech - floor < 10 ? floor + 3 : floor + (speech - floor) * 0.25);
 	const gaps: Gap[] = [];
@@ -219,16 +220,42 @@ function isPrefixTake(short: string[], full: string[]) {
 	return short.length >= 2 && short.length < full.length && short.every((w, i) => w === full[i]);
 }
 
-/** Repeated takes of the same line: segments with near-identical text close in time. */
+/** Longest run of identical words shared by the openings: a short and a long take of one answer start alike. */
+function openingRun(a: string[], b: string[], head = 12) {
+	const x = a.slice(0, head);
+	const y = b.slice(0, head);
+	let best = 0;
+	for (let i = 0; i < x.length; i++)
+		for (let j = 0; j < y.length; j++) {
+			let k = 0;
+			while (i + k < x.length && j + k < y.length && x[i + k] === y[j + k]) k++;
+			best = Math.max(best, k);
+		}
+	return best;
+}
+
+/** Sentences spoken without a real pause between them form one block: a take is a whole answer, not one sentence. */
+function speechBlocks(segs: Seg[], joinGap = 0.9): Seg[] {
+	const out: Seg[] = [];
+	for (const s of segs) {
+		const prev = out[out.length - 1];
+		if (prev && s.start - prev.end < joinGap)
+			out[out.length - 1] = { ...prev, end: s.end, text: `${prev.text.trim()} ${s.text.trim()}`, words: prev.words && s.words ? [...prev.words, ...s.words] : undefined };
+		else out.push(s);
+	}
+	return out;
+}
+
+/** Repeated takes of the same line: blocks with near-identical text, or the same opening, close in time. */
 export function findTakes(segs: Seg[], { phrase, maxSpread = 120 }: { phrase?: string; maxSpread?: number } = {}): TakeGroup[] {
 	const groups: Seg[][] = [];
-	for (const s of segs) {
+	for (const s of speechBlocks(segs)) {
 		const t = tokens(s.text);
 		if (t.length < 2) continue;
 		const g = groups.find((grp) => {
 			const rep = grp.reduce((x, y) => (tokens(y.text).length > tokens(x.text).length ? y : x));
 			const rt = tokens(rep.text);
-			return s.start - grp[grp.length - 1].end < maxSpread && (similarity(t, rt) >= 0.6 || isPrefixTake(t, rt) || isPrefixTake(rt, t));
+			return s.start - grp[grp.length - 1].end < maxSpread && (similarity(t, rt) >= 0.6 || isPrefixTake(t, rt) || isPrefixTake(rt, t) || openingRun(t, rt) >= 5);
 		});
 		if (g) g.push(s);
 		else groups.push([s]);
@@ -268,7 +295,8 @@ function scoreTakes(group: Seg[], gid: string): TakeGroup {
 			stumbles++;
 			notes.push("restart");
 		}
-		if (t.length < fullLen * 0.8) {
+		// a cut-off take, not a complete shorter version of the answer
+		if (t.length < fullLen * 0.8 && (isPrefixTake(t, tokens(full.text)) || !/[.!?]["”]?\s*$/.test(s.text))) {
 			stumbles += 2;
 			notes.push("incomplete");
 		}

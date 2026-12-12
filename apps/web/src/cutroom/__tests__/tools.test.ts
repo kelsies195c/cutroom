@@ -32,14 +32,15 @@ describe("tools against a fake editor", () => {
 	it("best take keeps one take and removes the rest", async () => {
 		const port = fakePort();
 		const s = createTools(port, { landDelayMs: 0 });
-		const takes = (await s.tools["takes.find"]({ phrase: "Your plan says bench press" })) as R;
-		expect(takes.takes).toHaveLength(4);
+		const phrase = "Bennu preserves the history of the solar system";
+		const takes = (await s.tools["takes.find"]({ phrase })) as R;
+		expect(takes.takes).toHaveLength(2);
 		const first = takes.takes[0];
-		await s.tools["edit.useTake"]({ takeId: first.id, phrase: "Your plan says bench press" });
+		await s.tools["edit.useTake"]({ takeId: first.id, phrase });
 		const main = port.last()!.main;
-		// the kept take starts the timeline; the other three takes are gone
-		expect(main[0].start).toBeLessThanOrEqual(first.start);
-		expect(seqDuration(main)).toBeLessThan(SAMPLE.durationSec - 10);
+		// keeping the short take removes the whole long take after it
+		const second = takes.takes[1];
+		expect(seqDuration(main)).toBeCloseTo(SAMPLE.durationSec - (second.end - (first.end + 0.15)), 0);
 	});
 
 	it("chapters put markers on the timeline and give YouTube text", async () => {
@@ -54,7 +55,7 @@ describe("tools against a fake editor", () => {
 	it("chapter picks by segment id or by seconds land on segment starts", async () => {
 		const s = createTools(fakePort(), { landDelayMs: 0 });
 		const byId = (await s.tools["chapters.suggest"]({ pick: [{ id: 0, title: "A" }, { id: 6, title: "B" }] })) as R;
-		const bySec = (await s.tools["chapters.suggest"]({ pick: [{ at: 0, title: "A" }, { at: 33, title: "B" }] })) as R;
+		const bySec = (await s.tools["chapters.suggest"]({ pick: [{ at: 0, title: "A" }, { at: 56, title: "B" }] })) as R;
 		expect(byId.boundaries).toEqual(bySec.boundaries);
 		expect(byId.boundaries[1]).toBeCloseTo(SAMPLE.segments[6].start);
 	});
@@ -62,7 +63,7 @@ describe("tools against a fake editor", () => {
 	it("search + clips puts the chosen moments on a clips track", async () => {
 		const port = fakePort();
 		const s = createTools(port, { landDelayMs: 0 });
-		const m = (await s.tools["transcript.search"]({ query: "rest timer" })) as R;
+		const m = (await s.tools["transcript.search"]({ query: "Antarctica" })) as R;
 		const r = (await s.tools["edit.clips"]({ ids: m.ids })) as R;
 		expect(r.count).toBe(1);
 		expect(port.last()!.clips).toHaveLength(1);
