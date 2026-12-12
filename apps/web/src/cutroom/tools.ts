@@ -66,6 +66,7 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 	const momentCache = new Map<string, Moment & { assetId: string }>();
 	let takeGroups: (TakeGroup & { assetId: string })[] = [];
 	let chapterSuggestion: { boundaries: number[]; titles: string[] } | null = null;
+	const titleAt = new Map<number, string>();
 	let landing: ReturnType<typeof setTimeout> | null = null;
 	const landDelay = opts.landDelayMs ?? 380;
 	const listeners = new Set<() => void>();
@@ -215,21 +216,31 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			};
 		},
 
-		"chapters.suggest": async ({ count, pick }) => {
+		"chapters.suggest": async ({ count, pick, internal }) => {
 			const segs = await currentSegs();
 			const dur = seqDuration(plan().main);
 			let res: { boundaries: number[]; titles: string[] };
-			const picks = Array.isArray(pick) ? (pick as { at?: unknown; title?: unknown }[]).filter((p) => p && typeof p === "object") : [];
+			const picks = Array.isArray(pick) ? (pick as { id?: unknown; at?: unknown; title?: unknown }[]).filter((p) => p && typeof p === "object") : [];
+			// id = segment id; at = timeline seconds, snapped to the nearest segment start
+			const startOf = (p: { id?: unknown; at?: unknown }) => {
+				if (p.id !== undefined) return segs.find((s) => s.id === num(p.id, -1))?.tStart;
+				const at = num(p.at, Number.NaN);
+				if (!Number.isFinite(at) || !segs.length) return undefined;
+				return segs.reduce((b, s) => (Math.abs(s.tStart - at) < Math.abs(b.tStart - at) ? s : b)).tStart;
+			};
 			if (picks.length >= 2) {
 				const rows = picks
-					.map((p) => ({ t: segs.find((s) => s.id === num(p.at, -1))?.tStart, title: String(p.title ?? "").trim() }))
+					.map((p) => ({ t: startOf(p), title: String(p.title ?? "").trim() }))
 					.filter((p): p is { t: number; title: string } => typeof p.t === "number")
 					.sort((a, b) => a.t - b.t);
 				if (rows.length && rows[0].t > 0.5) rows.unshift({ t: 0, title: "Intro" });
 				if (rows.length) rows[0].t = 0;
 				res = { boundaries: rows.map((r) => round2(r.t)), titles: rows.map((r) => r.title) };
 			} else res = suggestChapters(segs, dur, typeof count === "number" ? count : undefined);
-			chapterSuggestion = res;
+			if (!internal) {
+				chapterSuggestion = res;
+				res.boundaries.forEach((b, i) => titleAt.set(round2(b), res.titles[i] ?? ""));
+			}
 			return {
 				...res,
 				segments: segs.map((s) => ({ id: s.id, tStart: s.tStart, tEnd: s.tEnd, text: s.text })),
@@ -340,11 +351,12 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			let b = nums(boundaries);
 			let t = strs(titles);
 			if (!b.length) {
-				if (!chapterSuggestion) await tools["chapters.suggest"]({});
-				b = chapterSuggestion?.boundaries ?? [0];
+				const auto = chapterSuggestion ?? ((await tools["chapters.suggest"]({ internal: true })) as { boundaries: number[]; titles: string[] });
+				b = auto.boundaries;
+				if (!t.length) t = auto.titles;
 			}
-			if (!t.length) t = chapterSuggestion?.titles ?? [];
-			const rows = b.map((x, i) => ({ t: x, title: t[i] ?? `Chapter ${i + 1}` })).sort((x, y) => x.t - y.t);
+			// titles not edited yet: take the suggested title at that boundary
+			const rows = b.map((x, i) => ({ t: x, title: t[i] || titleAt.get(round2(x)) || chapterSuggestion?.titles[i] || `Chapter ${i + 1}` })).sort((x, y) => x.t - y.t);
 			const dur = seqDuration(plan().main);
 			if (rows.length && rows[0].t > 0.5) rows.unshift({ t: 0, title: "Intro" });
 			if (rows.length) rows[0].t = 0;

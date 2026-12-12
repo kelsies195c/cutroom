@@ -24,9 +24,11 @@ function useDebouncedField<T>(field: StateField<T>, ms = 140) {
 	const [local, setLocal] = useState<T>(field.value);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const dragging = useRef(false);
+	// keyed by content: array/object values arrive as new references on every render
+	const key = JSON.stringify(field.value ?? null);
 	useEffect(() => {
-		if (!dragging.current) setLocal(field.value);
-	}, [field.value]);
+		if (!dragging.current) setLocal(JSON.parse(key) as T);
+	}, [key]);
 	const set = (v: T) => {
 		setLocal(v);
 		dragging.current = true;
@@ -421,7 +423,7 @@ export function PickView({ props, renderNode }: R) {
 				}
 			}}
 			className={cn(
-				"relative cursor-pointer rounded-md outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring [&>*]:h-full",
+				"relative cursor-pointer rounded-md outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-ring [&>div]:h-full",
 				on || fallbackOn ? "ring-primary ring-2 ring-offset-2 ring-offset-background" : "hover:ring-border hover:ring-1",
 			)}
 		>

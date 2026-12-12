@@ -38,7 +38,7 @@ status = Note(use.summary, "success")`,
 root = Surface("YouTube chapters", marks.summary, [strip, titlesSec, out])
 $bounds = []
 $titles = []
-ch = Query("chapters.suggest", {pick: [{at: 0, title: "Why this app"}, {at: 4, title: "Swapping a lift"}, {at: 9, title: "Your next workout"}]}, {boundaries: [], titles: [], segments: []})
+ch = Query("chapters.suggest", {pick: [{id: 0, title: "Why this app"}, {id: 4, title: "Swapping a lift"}, {id: 9, title: "Your next workout"}]}, {boundaries: [], titles: [], segments: []})
 marks = Query("edit.chapters", {boundaries: $bounds, titles: $titles}, {text: "", timeLabels: [], summary: ""})
 strip = TranscriptStrip(ch.segments, $bounds, ch.boundaries)
 titlesSec = Section("Titles", [TextList($titles, ch.titles, marks.timeLabels)])
@@ -65,7 +65,7 @@ const RULES = [
 	"The panel already shows Apply, Discard and Save as tool under every screen. Never add buttons for those.",
 	"You never see tool results. Never type times, durations, counts or quotes as literals; bind tool fields (summary, savedSec, durationLabel, text, timeLabels...). The transcript in the context is ONLY for choosing tool arguments: the phrase for takes.find, the query for transcript.search, the range, and optional pick lists of segment ids or chapter starts.",
 	"Ranges: \"tighten the intro\" -> range: \"intro\"; \"this part\" / \"the selected clip\" -> range: \"selection\"; a stated span (\"the first 30 seconds\") -> {from: 0, to: 30}; otherwise \"all\".",
-	"pick: use segment ids from the context transcript when you can judge better than a keyword match: chapters.suggest pick [{at: segment id, title: 2-5 words}] (first at the first segment); transcript.search pick [ids] for the moments that really talk about the topic; teaser.shots pick [ids] for the strongest 5-7 lines in story order. Leave pick out when there is no transcript.",
+	"pick: use segment ids from the context transcript when you can judge better than a keyword match: chapters.suggest pick [{id: segment id, title: 2-5 words}] (the [n] number in the transcript, not seconds; first at the first segment); transcript.search pick [ids] for the moments that really talk about the topic; teaser.shots pick [ids] for the strongest 5-7 lines in story order. Leave pick out when there is no transcript.",
 	"Find / clips requests: transcript.search, a CardGrid of @Each moments where each card is a Pick (multi-select into an array $state) holding Thumb or Player(m, null, \"hover\"), the quote and the time; edit.clips reads the $state; a Button(\"Make all clips\", @Set($picked, m.ids)).",
 	"Statement style: root first, listing statement names; every block is its own statement on its own line; one line per statement; Query defaults are empty shapes. Each Query (same tool + args) only once.",
 	"Keep it tight: 3-7 blocks, Surface title 2-5 words, subtitle = the main edit's summary field, Text one short line. Players side by side in a Row when comparing; Section titles 1-3 words.",

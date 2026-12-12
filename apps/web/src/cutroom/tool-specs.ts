@@ -77,7 +77,7 @@ export const TOOL_SPECS: ToolSpec[] = [
 		description: "Suggested YouTube chapters: boundaries (timeline seconds, first is 0) at topic pauses, with titles, plus the segments for TranscriptStrip.",
 		inputSchema: obj({
 			count: s("number", "how many chapters (3-8); leave out to fit the length"),
-			pick: arr(obj({ at: s("number", "segment id where the chapter starts"), title: s("string", "2-5 words") }), "optional: your own chapters from the transcript"),
+			pick: arr(obj({ id: s("number", "segment id where the chapter starts"), title: s("string", "2-5 words") }), "optional: your own chapters from the transcript"),
 		}),
 		outputSchema: obj({ boundaries: arr(s("number")), titles: arr(s("string")), segments: arr(s("object")), durationSec: s("number"), summary: SUMMARY }),
 		annotations: { readOnlyHint: true },

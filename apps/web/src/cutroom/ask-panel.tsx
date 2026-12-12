@@ -276,36 +276,25 @@ export function AskPanel() {
 							)}
 						</div>
 					)}
-					{surface && !streaming && (
-						<div className="flex items-center gap-2">
-							{naming === null ? (
-								<>
-									<span className="text-muted-foreground min-w-0 flex-1 truncate text-[11px]">{surface.title}</span>
-									<Button size="sm" variant="ghost" onClick={() => setNaming(surface.title)} className="h-7">
-										<HugeiconsIcon icon={PinIcon} /> Save as tool
-									</Button>
-								</>
-							) : (
-								<form
-									className="flex flex-1 items-center gap-2"
-									onSubmit={async (e) => {
-										e.preventDefault();
-										const t = makeTool(naming, surface.program, editor.project.getActiveOrNull()?.metadata.name);
-										await saveTool(t);
-										setNaming(null);
-										toast.success(`“${t.name}” saved to Tools`, { description: "Run it on any project from the Tools tab. No model call." });
-									}}
-								>
-									<Input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} className="h-7 text-xs" aria-label="Tool name" />
-									<Button size="sm" type="submit" className="h-7">
-										Save
-									</Button>
-									<Button size="icon" variant="ghost" type="button" onClick={() => setNaming(null)} aria-label="Cancel">
-										<HugeiconsIcon icon={Cancel01Icon} />
-									</Button>
-								</form>
-							)}
-						</div>
+					{surface && !streaming && naming !== null && (
+						<form
+							className="flex items-center gap-2"
+							onSubmit={async (e) => {
+								e.preventDefault();
+								const t = makeTool(naming, surface.program, editor.project.getActiveOrNull()?.metadata.name);
+								await saveTool(t);
+								setNaming(null);
+								toast.success(`“${t.name}” saved to Tools`, { description: "Run it on any project from the Tools tab. No model call." });
+							}}
+						>
+							<Input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} className="h-7 text-xs" aria-label="Tool name" />
+							<Button size="sm" type="submit" className="h-7">
+								Save
+							</Button>
+							<Button size="icon" variant="ghost" type="button" onClick={() => setNaming(null)} aria-label="Cancel">
+								<HugeiconsIcon icon={Cancel01Icon} />
+							</Button>
+						</form>
 					)}
 					<form
 						onSubmit={(e) => {
@@ -317,8 +306,13 @@ export function AskPanel() {
 						{surface && (
 							<div className="flex items-center gap-1.5 text-[11px]">
 								<span className="text-muted-foreground">Refining</span>
-								<span className="bg-accent max-w-[60%] truncate rounded-sm px-1.5 py-0.5 font-medium">{surface.title}</span>
-								<button type="button" className="text-muted-foreground hover:text-foreground ml-auto underline-offset-2 hover:underline" onClick={() => void discard()}>
+								<span className="bg-accent min-w-0 truncate rounded-sm px-1.5 py-0.5 font-medium">{surface.title}</span>
+								{!streaming && naming === null && (
+									<button type="button" className="text-primary ml-auto flex shrink-0 items-center gap-1 font-medium hover:underline" onClick={() => setNaming(surface.title)}>
+										<HugeiconsIcon icon={PinIcon} className="size-3" /> Save as tool
+									</button>
+								)}
+								<button type="button" className="text-muted-foreground hover:text-foreground shrink-0 underline-offset-2 hover:underline" onClick={() => void discard()}>
 									New request
 								</button>
 							</div>
@@ -333,7 +327,7 @@ export function AskPanel() {
 										void ask(input, !surface);
 									}
 								}}
-								rows={2}
+								rows={surface ? 1 : 2}
 								placeholder={surface ? "Refine it: “make it 20 seconds”, “be more aggressive”…" : "Ask for an edit: “tighten the intro”…"}
 								className="placeholder:text-muted-foreground max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1 text-sm outline-none"
 								aria-label="Ask for an edit"
