@@ -1,5 +1,9 @@
 # Cutroom
 
+> **OpenCut gives the timeline; Cutroom adds Ask, 32 parts, tools.** The editor shell (timeline, preview, export) is
+> [OpenCut classic](https://github.com/OpenCut-app/opencut-classic) (MIT). The Ask panel, the 32 generic OpenUI components, the
+> browser-side tools, timeline preview sessions, saved tools and in-browser transcripts are Cutroom's.
+
 **Every request becomes its own editing tool.**
 
 **Demo video (1:13):** https://youtu.be/13XPOOVY3jc · **Live:** https://main.dwwyop1fzt7ok.amplifyapp.com
