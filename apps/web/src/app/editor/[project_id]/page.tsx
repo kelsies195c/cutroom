@@ -7,7 +7,9 @@ import {
 	ResizableHandle,
 } from "@/components/ui/resizable";
 import { AssetsPanel } from "@/components/editor/panels/assets";
+import { AskProvider } from "@/cutroom/ask-panel";
 import { RightPanel } from "@/cutroom/right-panel";
+import { ToolDock, useDockOpen } from "@/cutroom/tool-dock";
 import { Timeline } from "@/timeline/components";
 import { PreviewPanel } from "@/preview/components";
 import { EditorHeader } from "@/components/editor/editor-header";
@@ -44,7 +46,9 @@ export default function Editor() {
 					<DegradedRendererBanner />
 					<EditorHeader />
 					<div className="min-h-0 min-w-0 flex-1">
-						<EditorLayout />
+						<AskProvider>
+							<EditorLayout />
+						</AskProvider>
 					</div>
 					<MigrationDialog />
 				</div>
@@ -77,6 +81,7 @@ function DegradedRendererBanner() {
 function EditorLayout() {
 	usePasteMedia();
 	const { panels, setPanel } = usePanelStore();
+	const dockOpen = useDockOpen();
 	const activeScene = useEditor((editor) =>
 		editor.scenes.getActiveSceneOrNull(),
 	);
@@ -121,24 +126,18 @@ function EditorLayout() {
 		[overlaySource.definitions, overlays],
 	);
 
-	// Cutroom: the Ask panel runs the full height on the right (the generated surface is the main act); assets,
-	// preview and the timeline share the left. Upstream had the right panel above the timeline only.
+	// Cutroom: the Ask sidebar (question box and history) runs the full height on the right. A generated tool docks
+	// under the preview, over the timeline, so it reads as a tool on the main stage. The left column's sizes are
+	// saved per layout (with and without the dock) by the panel group itself.
 	return (
 		<ResizablePanelGroup
 			direction="horizontal"
 			className="size-full gap-[0.19rem] pr-3"
 			onLayout={(sizes) => setPanel({ panel: "properties", size: sizes[1] ?? panels.properties })}
 		>
-			<ResizablePanel defaultSize={100 - panels.properties} minSize={45} className="min-w-0">
-				<ResizablePanelGroup
-					direction="vertical"
-					className="size-full gap-[0.18rem]"
-					onLayout={(sizes) => {
-						setPanel({ panel: "mainContent", size: sizes[0] ?? panels.mainContent });
-						setPanel({ panel: "timeline", size: sizes[1] ?? panels.timeline });
-					}}
-				>
-					<ResizablePanel defaultSize={panels.mainContent} minSize={30} maxSize={85} className="min-h-0">
+			<ResizablePanel defaultSize={100 - panels.properties} minSize={50} className="min-w-0">
+				<ResizablePanelGroup direction="vertical" autoSaveId="cutroom-left-column" className="size-full gap-[0.18rem]">
+					<ResizablePanel id="stage" order={1} defaultSize={dockOpen ? 38 : 60} minSize={22} className="min-h-0">
 						<ResizablePanelGroup
 							direction="horizontal"
 							className="size-full gap-[0.19rem] pl-3"
@@ -160,14 +159,22 @@ function EditorLayout() {
 							</ResizablePanel>
 						</ResizablePanelGroup>
 					</ResizablePanel>
+					{dockOpen && (
+						<>
+							<ResizableHandle withHandle />
+							<ResizablePanel id="tool-dock" order={2} defaultSize={42} minSize={20} maxSize={65} className="min-h-0 pl-3">
+								<ToolDock />
+							</ResizablePanel>
+						</>
+					)}
 					<ResizableHandle withHandle />
-					<ResizablePanel defaultSize={panels.timeline} minSize={15} maxSize={70} className="min-h-0 pb-3 pl-3">
+					<ResizablePanel id="timeline" order={3} defaultSize={dockOpen ? 20 : 40} minSize={14} maxSize={70} className="min-h-0 pb-3 pl-3">
 						<Timeline />
 					</ResizablePanel>
 				</ResizablePanelGroup>
 			</ResizablePanel>
 			<ResizableHandle withHandle />
-			<ResizablePanel defaultSize={panels.properties} minSize={24} maxSize={50} className="min-w-0 pb-3">
+			<ResizablePanel defaultSize={panels.properties} minSize={20} maxSize={45} className="min-w-0 pb-3">
 				<RightPanel />
 			</ResizablePanel>
 		</ResizablePanelGroup>

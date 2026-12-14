@@ -42,8 +42,11 @@ export const usePanelStore = create<PanelState>()(
 		{
 			// Cutroom: new key, the panel percentages mean something else in its layout
 			name: "cutroom-panel-sizes",
-			version: 2,
-			migrate: (persistedState) => {
+			// v3: the Ask sidebar is narrower now that tools dock under the preview
+			version: 3,
+			migrate: (persistedState, version) => {
+				// before v3 the right panel held the whole tool (34%); start the narrower sidebar fresh
+				if (version < 3) return { panels: { ...PANEL_CONFIG.panels } };
 				const state = persistedState as
 					| {
 							panels?: Partial<PanelSizes> | null;

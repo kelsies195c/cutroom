@@ -4,11 +4,13 @@
 
 import { type StateField, useIsStreaming, useStateField, useTriggerAction } from "@openuidev/react-lang";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Button as UIButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Slider as UISlider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/utils/ui";
+import { dockSize, useDock } from "./dock-context";
 
 type R = { props: Record<string, any>; renderNode: (v: unknown) => ReactNode };
 
@@ -42,6 +44,8 @@ function useDebouncedField<T>(field: StateField<T>, ms = 140) {
 }
 
 export function SurfaceView({ props, renderNode }: R) {
+	const dock = useDock();
+	if (dock) return <DockedSurface props={props} renderNode={renderNode} slot={dock.slot} />;
 	return (
 		<div className="flex flex-col gap-4">
 			<header className="flex flex-col gap-0.5">
@@ -53,6 +57,57 @@ export function SurfaceView({ props, renderNode }: R) {
 	);
 }
 
+// In the dock under the preview: the title and the edit's summary go in the dock bar; controls (stats, dials,
+// switches) stack in a narrow column on the left; players, lists and strips get the rest of the width.
+function DockedSurface({ props, renderNode, slot }: R & { slot: HTMLElement | null }) {
+	const kids: unknown[] = (Array.isArray(props.children) ? props.children : [props.children]).filter(Boolean);
+	const sized = kids.map((k, i) => ({ k, i, size: dockSize(k) }));
+	const narrow = sized.filter((x) => x.size === "narrow");
+	const main = sized.filter((x) => x.size !== "narrow");
+	const header = (
+		<div className="flex min-w-0 items-baseline gap-2">
+			<h2 className="shrink-0 text-sm font-semibold leading-tight">{props.title}</h2>
+			{str(props.subtitle) && <p className="text-muted-foreground min-w-0 truncate text-xs" title={str(props.subtitle)}>{str(props.subtitle)}</p>}
+		</div>
+	);
+	const mainGrid = (
+		<div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-start gap-4">
+			{main.map((x) => (
+				<div key={x.i} className={cn("min-w-0", x.size === "full" && "col-span-full")}>
+					{renderNode(x.k)}
+				</div>
+			))}
+		</div>
+	);
+	return (
+		<>
+			{slot ? createPortal(header, slot) : header}
+			{!main.length ? (
+				<div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] items-start gap-4">
+					{narrow.map((x) => (
+						<div key={x.i} className="min-w-0">
+							{renderNode(x.k)}
+						</div>
+					))}
+				</div>
+			) : !narrow.length ? (
+				mainGrid
+			) : (
+				<div className="flex flex-col gap-4 @3xl:grid @3xl:grid-cols-[minmax(240px,300px)_minmax(0,1fr)] @3xl:items-start">
+					<div className="flex min-w-0 flex-col gap-4">
+						{narrow.map((x) => (
+							<div key={x.i} className="min-w-0">
+								{renderNode(x.k)}
+							</div>
+						))}
+					</div>
+					{mainGrid}
+				</div>
+			)}
+		</>
+	);
+}
+
 export function StackView({ props, renderNode }: R) {
 	const gap = { sm: "gap-2", md: "gap-3", lg: "gap-5" }[props.gap as string] ?? "gap-3";
 	return <div className={cn("flex flex-col", gap)}>{renderNode(props.children)}</div>;
@@ -60,7 +115,10 @@ export function StackView({ props, renderNode }: R) {
 
 export function RowView({ props, renderNode }: R) {
 	const align = { start: "items-start", center: "items-center", between: "items-center justify-between", stretch: "items-stretch" }[props.align as string] ?? "items-stretch";
-	return <div className={cn("flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-[140px] [&>.w-fit]:flex-none [&>.w-fit]:basis-auto", align)}>{renderNode(props.children)}</div>;
+	// a row of stats stays one row down to ~80px a stat (the dock's control column is narrow)
+	const kids: unknown[] = Array.isArray(props.children) ? props.children : [];
+	const stats = kids.length > 1 && kids.every((k) => (k as { typeName?: string })?.typeName === "Stat");
+	return <div className={cn("flex flex-wrap gap-3 [&>*]:min-w-0 [&>*]:flex-1 [&>.w-fit]:flex-none [&>.w-fit]:basis-auto", stats ? "gap-2 [&>*]:basis-[80px]" : "[&>*]:basis-[140px]", align)}>{renderNode(props.children)}</div>;
 }
 
 export function CardView({ props, renderNode }: R) {
@@ -394,9 +452,11 @@ export function ChipListView({ props }: R) {
 }
 
 export function CardGridView({ props, renderNode }: R) {
-	const cols = Number(props.columns);
+	const dock = useDock();
+	// the model picks a column count for a narrow panel; in the dock the cards fill its width instead
+	const cols = dock && Number(props.columns) < 4 ? 0 : Number(props.columns);
 	return (
-		<div className="grid gap-3" style={{ gridTemplateColumns: cols > 0 ? `repeat(${cols}, minmax(0, 1fr))` : "repeat(auto-fill, minmax(170px, 1fr))" }}>
+		<div className="grid gap-3" style={{ gridTemplateColumns: cols > 0 ? `repeat(${cols}, minmax(0, 1fr))` : `repeat(auto-fill, minmax(${dock ? 210 : 170}px, 1fr))` }}>
 			{renderNode(props.children)}
 		</div>
 	);
@@ -452,8 +512,12 @@ export function SortableListView({ props, renderNode }: R) {
 	const shown = [...order, ...ids.filter((id) => !order.includes(id))];
 	const [drag, setDrag] = useState<string | null>(null);
 	const [over, setOver] = useState<string | null>(null);
+	// in the dock the shots run left to right like a storyboard; in a narrow panel they stack
+	const across = !!useDock();
+	const back = across ? ["ArrowLeft", "ArrowUp"] : ["ArrowUp"];
+	const fwd = across ? ["ArrowRight", "ArrowDown"] : ["ArrowDown"];
 	return (
-		<ol className="flex flex-col gap-2">
+		<ol className={across ? "flex gap-3 overflow-x-auto px-1 pt-1 pb-2" : "flex flex-col gap-2"}>
 			{shown.map((id, pos) => {
 				const idx = ids.indexOf(id);
 				return (
@@ -481,18 +545,26 @@ export function SortableListView({ props, renderNode }: R) {
 							setDrag(null);
 							setOver(null);
 						}}
-						className={cn("group relative flex gap-2 cutroom-land", drag === id && "opacity-40", over === id && drag !== id && "before:bg-primary before:absolute before:-top-1.5 before:right-0 before:left-0 before:h-0.5")}
+						className={cn(
+							"group relative flex gap-2 cutroom-land",
+							across && "w-[250px] shrink-0 flex-col gap-1",
+							drag === id && "opacity-40",
+							over === id && drag !== id && (across ? "before:bg-primary before:absolute before:top-0 before:bottom-0 before:-left-2 before:w-0.5" : "before:bg-primary before:absolute before:-top-1.5 before:right-0 before:left-0 before:h-0.5"),
+						)}
 						// the landing animation runs once, when a shot's row mounts; staggered like the timeline landing
 						style={{ animationDelay: `${pos * 380}ms` }}
 					>
 						<button
 							type="button"
-							className="text-muted-foreground focus-visible:ring-ring flex w-5 shrink-0 cursor-grab flex-col items-center rounded-sm pt-3 text-xs outline-none select-none focus-visible:ring-1"
-							aria-label={`Shot ${pos + 1}: drag, or press Up/Down to move`}
+							className={cn(
+								"text-muted-foreground focus-visible:ring-ring flex shrink-0 cursor-grab items-center rounded-sm text-xs outline-none select-none focus-visible:ring-1",
+								across ? "h-5 w-fit gap-1.5 px-1" : "w-5 flex-col pt-3",
+							)}
+							aria-label={`Shot ${pos + 1}: drag, or press ${across ? "Left/Right" : "Up/Down"} to move`}
 							onKeyDown={(e) => {
-								if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+								if (!back.includes(e.key) && !fwd.includes(e.key)) return;
 								e.preventDefault();
-								const to = pos + (e.key === "ArrowUp" ? -1 : 1);
+								const to = pos + (back.includes(e.key) ? -1 : 1);
 								if (to < 0 || to >= shown.length) return;
 								const next = [...shown];
 								[next[pos], next[to]] = [next[to], next[pos]];

@@ -1,18 +1,16 @@
 "use client";
 
-// The Ask panel: plain-words request -> the edit is previewed on the real timeline -> the model's control surface
-// streams in next to it. Controls re-run tools live (no model call). Apply / Discard / Save as tool.
+// Ask: plain-words request -> the edit is previewed on the real timeline -> the model's control surface streams into
+// the tool dock under the preview (tool-dock.tsx). The right sidebar keeps only the question box, suggestions and the
+// session's history. Controls re-run tools live (no model call). Apply / Discard / Save as tool live on the dock.
 
-import { Renderer } from "@openuidev/react-lang";
-import { ArrowUp02Icon, Cancel01Icon, MagicWand05Icon, PinIcon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, MagicWand05Icon, Time04Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useEditor } from "@/editor/use-editor";
-import { cn } from "@/utils/ui";
 import { TICKS_PER_SECOND } from "@/wasm";
 import { createEditorPort } from "./editor-port";
 import { errorText } from "./errors";
@@ -43,9 +41,27 @@ const titleOf = (program: string | null) => program?.match(/root\s*=\s*Surface\(
 const schema = library.toJSONSchema();
 const componentNames = Object.keys(library.components);
 
-type Surface = { program: string; title: string; source: "model" | "tool"; ms?: number; retried?: boolean; question?: string };
+export type Surface = { program: string; title: string; source: "model" | "tool"; ms?: number; retried?: boolean; question?: string };
 
-export function AskPanel() {
+export type AskController = ReturnType<typeof useAskController>;
+const AskContext = createContext<AskController | null>(null);
+export function useAsk() {
+	const c = useContext(AskContext);
+	if (!c) throw new Error("useAsk outside AskProvider");
+	return c;
+}
+
+/** Holds the Ask state for the whole editor: the sidebar asks, the dock shows the tool. */
+export function AskProvider({ children }: { children: ReactNode }) {
+	const ask = useAskController();
+	return (
+		<AskContext.Provider value={ask}>
+			<HostContext.Provider value={ask.host}>{children}</HostContext.Provider>
+		</AskContext.Provider>
+	);
+}
+
+function useAskController() {
 	const editor = useEditor();
 	const projectId = useEditor((e) => e.project.getActiveOrNull()?.metadata.id ?? null);
 	const port = useMemo(() => createEditorPort(editor), [editor]);
@@ -222,146 +238,166 @@ export function AskPanel() {
 		}
 	};
 	const discard = async () => {
-		await session.discard();
+		const r = (await session.discard()) as { discarded: boolean };
 		show(null);
-		toast("Preview discarded", { description: "The timeline is back as it was." });
+		if (r.discarded) toast("Preview discarded", { description: "The timeline is back as it was." });
 	};
 
 	const program = streamText ?? surface?.program ?? null;
 	const streaming = streamText !== null;
 	const hasEdit = previewing || session.hasEdits();
 
+	const saveCurrent = async (name: string) => {
+		if (!surface) return;
+		const t = makeTool(name, surface.program, editor.project.getActiveOrNull()?.metadata.name);
+		await saveTool(t);
+		setNaming(null);
+		toast.success(`“${t.name}” saved to Tools`, { description: "Run it on any project from the Tools tab. No model call." });
+	};
+
+	return {
+		session,
+		host,
+		surface,
+		program,
+		streaming,
+		renderKey,
+		busy,
+		error,
+		input,
+		setInput,
+		applied,
+		naming,
+		setNaming,
+		recent,
+		suggestions,
+		credit,
+		transcribe,
+		previewing,
+		hasEdit,
+		ask,
+		apply,
+		discard,
+		show,
+		onAction,
+		saveCurrent,
+	};
+}
+
+/** The right sidebar: what to ask, what was asked, and the question box. The tool itself opens in the dock. */
+export function AskPanel() {
+	const a = useAsk();
+	const { surface, streaming, busy, transcribe, error, input, setInput } = a;
+	const open = !!a.program || streaming;
 	return (
-		<HostContext.Provider value={host}>
-			<div className="panel bg-background flex h-full flex-col overflow-hidden rounded-sm border">
-				<div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
-					<HugeiconsIcon icon={MagicWand05Icon} className="text-primary size-4" />
-					<span className="text-sm font-semibold">Ask</span>
-					<span className="text-muted-foreground min-w-0 flex-1 truncate text-right text-[11px]">
-						{busy ??
-							(surface
-								? surface.source === "tool"
-									? "Saved tool · no model call"
-									: `Built in ${((surface.ms ?? 0) / 1000).toFixed(1)}s${surface.retried ? " · self-healed" : ""}`
-								: "")}
-					</span>
-				</div>
-
-				{busy && <div className="bg-primary h-0.5 shrink-0 animate-pulse" />}
-				<div className="min-h-0 flex-1 overflow-y-auto p-3">
-					{transcribe && (
-						<div className="border-primary/30 bg-primary/5 mb-3 flex flex-col gap-1.5 rounded-md border p-2.5 text-xs">
-							<div className="flex justify-between gap-2">
-								<span className="truncate">
-									{transcribe.message} <span className="text-muted-foreground">{transcribe.name}</span>
-								</span>
-								{!transcribe.error && <span className="tabular-nums">{transcribe.progress}%</span>}
-							</div>
-							{transcribe.error ? <span className="text-destructive">{transcribe.error}</span> : <div className="bg-accent h-1 overflow-hidden rounded-full"><div className="bg-primary h-full transition-[width]" style={{ width: `${transcribe.progress}%` }} /></div>}
-						</div>
-					)}
-					{error && <p className="border-destructive/30 bg-destructive/10 mb-3 rounded-md border px-3 py-2 text-xs">{error}</p>}
-					{program ? (
-						<Renderer key={renderKey} response={program} library={library} isStreaming={streaming} toolProvider={session.tools} onAction={onAction as never}>
-							<Renderer.Content />
-						</Renderer>
-					) : null}
-					{streaming ? (
-						<Building early={!program} />
-					) : program ? null : (
-						<Welcome suggestions={suggestions} credit={credit} onPick={(s) => void ask(s, true)} recent={recent} onRecent={(s) => void session.discard().then(() => show(s))} disabled={!!busy && !streaming} />
-					)}
-				</div>
-
-				<div className="flex shrink-0 flex-col gap-2 border-t p-3">
-					{hasEdit && !streaming && (
-						<div className="flex items-center gap-2">
-							<span className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-xs", applied ? "text-constructive" : "text-caution")}>
-								<span className={cn("size-2 shrink-0 rounded-full", applied ? "bg-constructive" : "bg-caution animate-pulse")} />
-								{applied ? "Applied. Keep steering, or undo with Ctrl+Z" : session.isBefore() ? "Showing the original" : "Previewing on the timeline"}
-							</span>
-							{previewing && (
-								<>
-									<Button size="sm" variant="outline" onClick={discard}>
-										Discard
-									</Button>
-									<Button size="sm" onClick={apply} className="bg-primary text-primary-foreground hover:bg-primary/90">
-										<HugeiconsIcon icon={Tick02Icon} /> Apply
-									</Button>
-								</>
-							)}
-						</div>
-					)}
-					{surface && !streaming && naming !== null && (
-						<form
-							className="flex items-center gap-2"
-							onSubmit={async (e) => {
-								e.preventDefault();
-								const t = makeTool(naming, surface.program, editor.project.getActiveOrNull()?.metadata.name);
-								await saveTool(t);
-								setNaming(null);
-								toast.success(`“${t.name}” saved to Tools`, { description: "Run it on any project from the Tools tab. No model call." });
-							}}
-						>
-							{/* eslint-disable-next-line jsx-a11y/no-autofocus -- opened by the user's own click on "Save as tool" */}
-							<Input autoFocus value={naming} onChange={(e) => setNaming(e.target.value)} className="h-7 text-xs" aria-label="Tool name" />
-							<Button size="sm" type="submit" className="h-7">
-								Save
-							</Button>
-							<Button size="icon" variant="ghost" type="button" onClick={() => setNaming(null)} aria-label="Cancel">
-								<HugeiconsIcon icon={Cancel01Icon} />
-							</Button>
-						</form>
-					)}
-					<form
-						onSubmit={(e) => {
-							e.preventDefault();
-							void ask(input, !surface);
-						}}
-						className="flex flex-col gap-1.5"
-					>
-						{surface && (
-							<div className="flex items-center gap-1.5 text-[11px]">
-								<span className="text-muted-foreground">Refining</span>
-								<span className="bg-accent min-w-0 truncate rounded-sm px-1.5 py-0.5 font-medium">{surface.title}</span>
-								{!streaming && naming === null && (
-									<button type="button" className="text-primary ml-auto flex shrink-0 items-center gap-1 font-medium hover:underline" onClick={() => setNaming(surface.title)}>
-										<HugeiconsIcon icon={PinIcon} className="size-3" /> Save as tool
-									</button>
-								)}
-								<button type="button" className="text-muted-foreground hover:text-foreground shrink-0 underline-offset-2 hover:underline" onClick={() => void discard()}>
-									New request
-								</button>
-							</div>
-						)}
-						<div className="bg-accent/40 focus-within:ring-ring flex items-end gap-2 rounded-md border p-1.5 focus-within:ring-1">
-							<textarea
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" && !e.shiftKey) {
-										e.preventDefault();
-										void ask(input, !surface);
-									}
-								}}
-								rows={surface ? 1 : 2}
-								placeholder={surface ? "Refine it: “make it 20 seconds”, “be more aggressive”…" : "Ask for an edit: “tighten the intro”…"}
-								className="placeholder:text-muted-foreground max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1 text-sm outline-none"
-								aria-label="Ask for an edit"
-							/>
-							<Button type="submit" size="icon" disabled={!input.trim() || streaming} aria-label="Send">
-								<HugeiconsIcon icon={ArrowUp02Icon} />
-							</Button>
-						</div>
-					</form>
-				</div>
+		<div className="panel bg-background flex h-full flex-col overflow-hidden rounded-sm border">
+			<div className="flex h-10 shrink-0 items-center gap-2 border-b px-3">
+				<HugeiconsIcon icon={MagicWand05Icon} className="text-primary size-4" />
+				<span className="text-sm font-semibold">Ask</span>
+				<span className="text-muted-foreground min-w-0 flex-1 truncate text-right text-[11px]">{busy ?? ""}</span>
 			</div>
-		</HostContext.Provider>
+			{busy && <div className="bg-primary h-0.5 shrink-0 animate-pulse" />}
+			<div className="min-h-0 flex-1 overflow-y-auto p-3">
+				{transcribe && (
+					<div className="border-primary/30 bg-primary/5 mb-3 flex flex-col gap-1.5 rounded-md border p-2.5 text-xs">
+						<div className="flex justify-between gap-2">
+							<span className="truncate">
+								{transcribe.message} <span className="text-muted-foreground">{transcribe.name}</span>
+							</span>
+							{!transcribe.error && <span className="tabular-nums">{transcribe.progress}%</span>}
+						</div>
+						{transcribe.error ? <span className="text-destructive">{transcribe.error}</span> : <div className="bg-accent h-1 overflow-hidden rounded-full"><div className="bg-primary h-full transition-[width]" style={{ width: `${transcribe.progress}%` }} /></div>}
+					</div>
+				)}
+				{error && <p className="border-destructive/30 bg-destructive/10 mb-3 rounded-md border px-3 py-2 text-xs">{error}</p>}
+				{open ? (
+					<History current={surface} streaming={streaming} question={a.surface?.question} suggestions={a.suggestions} recent={a.recent} onPick={(s) => void a.ask(s, true)} onRecent={(s) => void a.session.discard().then(() => a.show(s))} disabled={streaming} />
+				) : (
+					<Welcome suggestions={a.suggestions} credit={a.credit} onPick={(s) => void a.ask(s, true)} recent={a.recent} onRecent={(s) => void a.session.discard().then(() => a.show(s))} disabled={!!busy && !streaming} />
+				)}
+			</div>
+			<form
+				onSubmit={(e) => {
+					e.preventDefault();
+					void a.ask(input, !surface);
+				}}
+				className="flex shrink-0 flex-col gap-1.5 border-t p-3"
+			>
+				{surface && (
+					<div className="flex items-center gap-1.5 text-[11px]">
+						<span className="text-muted-foreground shrink-0">Refining</span>
+						<span className="bg-accent min-w-0 truncate rounded-sm px-1.5 py-0.5 font-medium">{surface.title}</span>
+						<button type="button" className="text-muted-foreground hover:text-foreground ml-auto shrink-0 underline-offset-2 hover:underline" onClick={() => void a.discard()}>
+							New request
+						</button>
+					</div>
+				)}
+				<div className="bg-accent/40 focus-within:ring-ring flex items-end gap-2 rounded-md border p-1.5 focus-within:ring-1">
+					<textarea
+						value={input}
+						onChange={(e) => setInput(e.target.value)}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.shiftKey) {
+								e.preventDefault();
+								void a.ask(input, !surface);
+							}
+						}}
+						rows={surface ? 2 : 3}
+						placeholder={surface ? "Refine it: “make it 20 seconds”, “be more aggressive”…" : "Ask for an edit: “tighten the intro”…"}
+						className="placeholder:text-muted-foreground max-h-32 min-h-9 flex-1 resize-none bg-transparent px-1.5 py-1 text-sm outline-none"
+						aria-label="Ask for an edit"
+					/>
+					<Button type="submit" size="icon" disabled={!input.trim() || streaming} aria-label="Send">
+						<HugeiconsIcon icon={ArrowUp02Icon} />
+					</Button>
+				</div>
+			</form>
+		</div>
+	);
+}
+
+// While a tool is open: the request that built it, other things to ask, and this session's tools.
+function History({ current, streaming, question, suggestions, recent, onPick, onRecent, disabled }: { current: Surface | null; streaming: boolean; question?: string; suggestions: string[]; recent: Surface[]; onPick: (s: string) => void; onRecent: (s: Surface) => void; disabled: boolean }) {
+	const others = recent.filter((r) => r.program !== current?.program);
+	return (
+		<div className="flex flex-col gap-4">
+			<div className="border-primary/40 bg-primary/5 flex flex-col gap-1 rounded-md border px-3 py-2">
+				<span className="text-primary text-[10px] font-semibold tracking-wide uppercase">{streaming ? "Building the tool under the preview" : "Open under the preview"}</span>
+				<span className="text-sm leading-snug font-medium">{current?.title || "…"}</span>
+				{question && question !== current?.title && <span className="text-muted-foreground line-clamp-2 text-[11px] leading-snug">“{question}”</span>}
+			</div>
+			{others.length > 0 && (
+				<div className="flex flex-col gap-1">
+					<span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">This session</span>
+					{others.map((r) => (
+						<button key={r.program} type="button" disabled={disabled} onClick={() => onRecent(r)} className="hover:bg-accent text-muted-foreground hover:text-foreground flex items-center gap-2 rounded-sm px-1.5 py-1 text-left text-xs disabled:opacity-50">
+							<HugeiconsIcon icon={Time04Icon} className="size-3 shrink-0" />
+							<span className="truncate">{r.title}</span>
+						</button>
+					))}
+				</div>
+			)}
+			<div className="flex flex-col gap-1">
+				<span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">Ask next</span>
+				{suggestions.map((s) => (
+					<button
+						key={s}
+						type="button"
+						disabled={disabled}
+						onClick={() => onPick(s)}
+						className="hover:bg-accent hover:text-foreground text-muted-foreground group flex items-center gap-2 rounded-sm px-1.5 py-1 text-left text-xs disabled:opacity-50"
+					>
+						<span className="min-w-0 flex-1 truncate">{s}</span>
+						<HugeiconsIcon icon={ArrowUp02Icon} className="group-hover:text-primary size-3 shrink-0 rotate-45" />
+					</button>
+				))}
+			</div>
+		</div>
 	);
 }
 
 // What shows while the model writes: the shape of a surface first, then a quiet line under the parts that have landed.
-function Building({ early }: { early: boolean }) {
+export function Building({ early }: { early: boolean }) {
 	if (!early)
 		return (
 			<div className="text-muted-foreground mt-4 flex items-center gap-2 text-xs">

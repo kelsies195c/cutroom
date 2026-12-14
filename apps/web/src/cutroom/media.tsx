@@ -6,6 +6,7 @@
 import { useStateField } from "@openuidev/react-lang";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/utils/ui";
+import { useDock } from "./dock-context";
 import { asClip, type ClipLike, useHost } from "./host";
 import { fmtSecs, fmtTime } from "./model";
 
@@ -43,6 +44,7 @@ export function PlayerView({ props }: R) {
 	const memberRef = useRef<Member | null>(null);
 	const group = typeof props.group === "string" && props.group ? props.group : null;
 	const hoverMode = props.mode === "hover";
+	const docked = !!useDock();
 
 	useEffect(() => {
 		const v = ref.current;
@@ -77,7 +79,8 @@ export function PlayerView({ props }: R) {
 	const dur = clip.end - clip.start;
 	return (
 		<div
-			className="group/player relative overflow-hidden rounded-sm bg-black"
+			// in the dock a player is a 16:9 thumbnail-sized monitor, so a whole card fits the dock's height
+			className={cn("group/player relative overflow-hidden rounded-sm bg-black", docked && "mx-auto w-full max-w-[232px]")}
 			onMouseEnter={() => {
 				const v = ref.current;
 				if (!v) return;
@@ -92,7 +95,7 @@ export function PlayerView({ props }: R) {
 				if (hoverMode && memberRef.current) stopMember(memberRef.current);
 			}}
 		>
-			<video ref={ref} src={`${url}#t=${(clip.start + Math.min(0.6, (clip.end - clip.start) / 3)).toFixed(2)}`} muted playsInline preload="metadata" className="aspect-video max-h-64 w-full object-contain" />
+			<video ref={ref} src={`${url}#t=${(clip.start + Math.min(0.6, (clip.end - clip.start) / 3)).toFixed(2)}`} muted playsInline preload="metadata" className={cn("aspect-video w-full object-contain", !docked && "max-h-64")} />
 			<button
 				type="button"
 				onClick={toggle}
