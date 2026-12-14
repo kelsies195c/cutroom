@@ -6,7 +6,7 @@ export const DEFAULT_STRIDE_SECONDS = 5;
 const SR = DEFAULT_TRANSCRIPTION_SAMPLE_RATE;
 
 /** [start, end) sample windows of at most `len` seconds, each ending at the quietest 20 ms of its last `search` s. */
-export function quietWindows(audio: Float32Array, len = DEFAULT_CHUNK_LENGTH_SECONDS, search = 4): [number, number][] {
+export function quietWindows({ audio, len = DEFAULT_CHUNK_LENGTH_SECONDS, search = 4 }: { audio: Float32Array; len?: number; search?: number }): [number, number][] {
 	const out: [number, number][] = [];
 	const win = Math.round(SR * 0.02);
 	let a = 0;

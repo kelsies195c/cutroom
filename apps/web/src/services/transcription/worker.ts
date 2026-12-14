@@ -124,7 +124,7 @@ async function handleTranscribe({ audio, language }: { audio: Float32Array; lang
 	}
 	cancelled = false;
 	try {
-		const windows = quietWindows(audio);
+		const windows = quietWindows({ audio });
 		const segments: TranscriptionSegment[] = [];
 		const texts: string[] = [];
 		self.postMessage({ type: "transcribe-progress", progress: 0 } satisfies WorkerResponse);

@@ -115,9 +115,9 @@ function useAskController() {
 			setCredit(m.credit ?? "");
 		};
 		const kind = sampleOf(projectId);
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- which sample this project is, read once per project
 		setSample(kind);
 		if (kind && !editor.media.getAssets().length) {
-			// eslint-disable-next-line react-hooks/set-state-in-effect -- shows the one-time sample download
 			setBusy("Loading the sample video…");
 			fillSampleProject(editor, kind)
 				.then(() => loadSampleMeta(kind).then(useMeta))

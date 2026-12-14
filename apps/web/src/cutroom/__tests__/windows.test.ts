@@ -7,7 +7,7 @@ describe("whisper windows for uploads", () => {
 		const audio = new Float32Array(sr * 95).map((_, i) => 0.3 * Math.sin(i / 7));
 		// a quiet stretch at 28.0–28.3 s: the first cut should land there, not at 30 s
 		audio.fill(0, Math.round(28 * sr), Math.round(28.3 * sr));
-		const w = quietWindows(audio);
+		const w = quietWindows({ audio });
 		expect(w[0][0]).toBe(0);
 		expect(w[0][1] / sr).toBeGreaterThan(28);
 		expect(w[0][1] / sr).toBeLessThan(28.3);
