@@ -61,7 +61,7 @@ function findChrome() {
 async function launch() {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cutroom-eval-"));
 	const bin = findChrome();
-	const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--mute-audio", "--no-first-run", `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore" });
+	const proc = spawn(bin, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--mute-audio", "--no-first-run", `--window-size=${W},${H}`, "about:blank"], { stdio: "ignore", detached: true }); // own process group, so close() ends every Chrome process
 	const portFile = path.join(dir, "DevToolsActivePort");
 	for (let i = 0; i < 150 && !fs.existsSync(portFile); i++) await sleep(100);
 	if (!fs.existsSync(portFile)) throw new Error(`Chrome did not start: ${bin}`);
@@ -97,7 +97,11 @@ async function launch() {
 	const close = async () => {
 		ws.close();
 		const exited = new Promise((r) => proc.once("exit", r));
-		proc.kill();
+		try {
+			process.kill(-proc.pid, "SIGTERM");
+		} catch {
+			proc.kill();
+		}
 		await exited;
 		fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 	};

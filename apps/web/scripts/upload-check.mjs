@@ -35,7 +35,7 @@ async function launch() {
 	fs.mkdirSync(PROFILE, { recursive: true });
 	const portFile = path.join(PROFILE, "DevToolsActivePort");
 	fs.rmSync(portFile, { force: true });
-	const proc = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${PROFILE}`, "--mute-audio", "--no-first-run", "--window-size=1440,900", "about:blank"], { stdio: "ignore" });
+	const proc = spawn(findChrome(), ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${PROFILE}`, "--mute-audio", "--no-first-run", "--window-size=1440,900", "about:blank"], { stdio: "ignore", detached: true }); // own process group, so close() ends every Chrome process
 	for (let i = 0; i < 150 && !fs.existsSync(portFile); i++) await sleep(100);
 	if (!fs.existsSync(portFile)) throw new Error("Chrome did not start");
 	const port = fs.readFileSync(portFile, "utf8").split("\n")[0];
@@ -73,7 +73,11 @@ async function launch() {
 	const close = async () => {
 		ws.close();
 		const exited = new Promise((r) => proc.once("exit", r));
-		proc.kill();
+		try {
+			process.kill(-proc.pid, "SIGTERM");
+		} catch {
+			proc.kill();
+		}
 		await exited;
 	};
 	return { send, ev, close };
