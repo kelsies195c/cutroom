@@ -16,9 +16,9 @@ Every control changes the timeline live, with no model call. Apply, Discard and 
 tool** pins the screen to the Tools tab so it runs on your next video, again with no model call. The Ask sidebar
 keeps only the question box, suggestions and this session's tools.
 
-| Tighten | Best take | Chapters | Moments to clips | 30 s teaser |
-|---|---|---|---|---|
-| ![](docs/shots/nasa-tighten.jpg) | ![](docs/shots/nasa-takes.jpg) | ![](docs/shots/nasa-chapters.jpg) | ![](docs/shots/nasa-clips.jpg) | ![](docs/shots/nasa-teaser.jpg) |
+| Tighten | Best take (raw tape) | Chapters | Highlight reel |
+|---|---|---|---|
+| ![](docs/shots/dock-tighten.jpg) | ![](docs/shots/dock-takes-raw.jpg) | ![](docs/shots/dock-chapters.jpg) | ![](docs/shots/dock-highlight.jpg) |
 
 ## Try it
 
@@ -30,6 +30,27 @@ versions of the same point, a short and a long one ("Bennu preserves / has recor
 system…"), for the best-take screen. `docs/demo/second-video.mp4` (Tim Haltigin, 2 min 28 s) is the "next video" to
 run a saved tool on. Click a suggestion, or upload your own video: it is transcribed in your
 browser with Whisper.
+
+For best take on true retakes, open **Raw takes sample** (projects page, or the card under the suggestions): 2 min 13 s
+of an unedited 2009 White House recording where the same line ("These are challenges that no single nation, no matter
+how powerful, can confront alone") is said four times: a false start, one broken off, one clean, one restarted after
+"let's start over". Takes detection marks the clean one as best (`src/cutroom/__tests__/takes-sample.test.ts`).
+
+## Eval
+
+Two scripts in the repo, both run against a local `next start` (the eval with the real model); results are committed as written.
+
+- **20 edit requests beyond the suggestions** (`apps/web/scripts/eval-requests.mjs` → [`docs/evals/RESULTS.md`](docs/evals/RESULTS.md),
+  one screenshot per request): **20/20 pass** (13/20 before this round's fixes, kept in `docs/evals/before-fixes.json`).
+  A pass means the screen renders without errors, uses a tool that can do the job, changes the timeline for edits,
+  has a control to steer it and no empty list; unsupported requests (captions, color) must get a Note and no edit.
+- **Uploads** (`apps/web/scripts/upload-check.mjs` → [`docs/evals/UPLOADS.md`](docs/evals/UPLOADS.md)): three vertical
+  3–5 min clips with room noise dropped into a new project. Whisper time went from 65.0 / 49.3 / 61.7 s to
+  57.9 / 30.3 / 44.5 s (4–5x to 5–7x real time on this CPU), and the progress bar is now real, per 30 s window, with
+  a time-left estimate.
+
+Rerun: `BASE=http://localhost:3000 node apps/web/scripts/eval-requests.mjs` and
+`BASE=http://localhost:3000 node apps/web/scripts/upload-check.mjs clip1.mp4 clip2.mp4 clip3.mp4` (needs a Chrome).
 
 ## What OpenUI does here
 
@@ -147,12 +168,22 @@ Sample footage: NASA/Goddard Space Flight Center, OSIRIS-REx interview clips wit
 (public domain, https://svs.gsfc.nasa.gov/12347), trimmed, with the title slate and question cards covered by a freeze
 frame (`apps/web/scripts/make-sample.sh`). NASA does not endorse Cutroom.
 
+Raw takes sample: White House Communications Agency tape 298, weekly address recorded 9 April 2009, courtesy Barack
+Obama Presidential Library (US government work, public domain,
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Weekly_Address_4-9-2009_WHTV_Tape_298_(FOIA-24-42532-F).webm)),
+2 min 13 s cut from it (`apps/web/scripts/make-takes-sample.sh`). Chosen only because it has true retakes; no
+endorsement implied.
+
+Upload check clips (not shipped, used by `apps/web/scripts/upload-check.mjs`, see `docs/evals/UPLOADS.md`):
+"Joanne Bland, Selma" by Living Legacy Project (CC BY), a Q&A by Stewart Copeland (CC BY), "Ross Greer Brexit" by
+Kaihsu Tai (CC0), all from Wikimedia Commons / YouTube CC BY.
+
 ## Limits
 
 - The preview renderer needs WebGPU. Without it (some Linux browsers) Cutroom shows a plain video of the main track
   instead, so cuts and teasers are still watchable, but overlays and effects are not drawn.
-- Uploads are transcribed with whisper-tiny in the browser: about 5x real time on CPU, English only, and rough on
-  names. Takes detection and search are only as good as that transcript.
+- Uploads are transcribed with whisper-tiny in the browser: 5–7x real time on a desktop CPU
+  (`docs/evals/UPLOADS.md`), English only, and rough on names. Takes detection and search are only as good as that transcript.
 - Search is keyword based (with synonyms) unless the model picks segments from the transcript it was given; the
   context is capped at 7,000 characters, so on long videos the model sees only part of it.
 - The teaser shots land on the timeline one by one when the screen is ready; the shots themselves are chosen by a
