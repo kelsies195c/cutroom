@@ -16,8 +16,13 @@ const statusListeners = new Set<(s: TranscribeStatus) => void>();
 let status: TranscribeStatus = null;
 const running = new Map<string, Promise<Seg[] | null>>();
 
+// Read-back hooks for apps/web/scripts/upload-check.mjs (like __cutroomEditor): the live status and finished transcripts.
+const hook = () => (typeof window === "undefined" ? null : (window as unknown as { __cutroomTranscribe?: TranscribeStatus; __cutroomTranscribed?: Record<string, { segments: number }> }));
+
 function setStatus(s: TranscribeStatus) {
 	status = s;
+	const h = hook();
+	if (h) h.__cutroomTranscribe = s;
 	statusListeners.forEach((fn) => fn(s));
 }
 export const getTranscribeStatus = () => status;
@@ -43,6 +48,8 @@ export const hasTranscript = (assetId: string) => memory.has(assetId);
 
 export async function setTranscript(assetId: string, segments: Seg[], source?: string) {
 	memory.set(assetId, segments);
+	const h = hook();
+	if (h) h.__cutroomTranscribed = { ...h.__cutroomTranscribed, [assetId]: { segments: segments.length } };
 	await store()
 		.set({ key: assetId, value: { segments, source } })
 		.catch((err) => console.warn("[cutroom] could not store transcript", err));
@@ -74,27 +81,26 @@ export function ensureTranscript(asset: MediaAsset): Promise<Seg[] | null> {
 			setStatus({ assetId: asset.id, name: asset.name, progress: 0, message: "Reading audio…" });
 			const { samples } = await decodeAudioToFloat32({ audioBlob: asset.file, sampleRate: 16000 });
 			setStatus({ assetId: asset.id, name: asset.name, progress: 0, message: "Loading Whisper…" });
-			// The worker reports model download progress but not transcription progress: estimate that from
-			// the audio length (whisper-tiny on WASM runs at roughly 5x real time). ponytail: estimate, not measured.
+			// The worker reports the model download, then real progress after each ~30 s window of audio.
 			const audioSec = samples.length / 16000;
 			let started = 0;
-			const tick = setInterval(() => {
-				if (!started) return;
-				const pct = Math.min(95, Math.round(((Date.now() - started) / 1000 / Math.max(3, audioSec * 0.2)) * 100));
-				setStatus({ assetId: asset.id, name: asset.name, progress: pct, message: "Transcribing in your browser…" });
-			}, 400);
-			const result = await transcriptionService
-				.transcribe({
-					audioData: samples,
-					language: "en",
-					modelId: "whisper-tiny",
-					onProgress: (p) => {
-						if (p.status === "loading-model" && p.progress < 100) {
-							setStatus({ assetId: asset.id, name: asset.name, progress: Math.round(p.progress), message: "Loading Whisper (first time only)…" });
-						} else started ||= Date.now();
-					},
-				})
-				.finally(() => clearInterval(tick));
+			const result = await transcriptionService.transcribe({
+				audioData: samples,
+				language: "en",
+				modelId: "whisper-tiny",
+				onProgress: (p) => {
+					if (p.status === "loading-model" && p.progress < 100) {
+						setStatus({ assetId: asset.id, name: asset.name, progress: Math.round(p.progress), message: "Loading Whisper (first time only)…" });
+					} else if (p.status === "transcribing") {
+						started ||= Date.now();
+						const pct = Math.round(p.progress);
+						const elapsed = (Date.now() - started) / 1000;
+						const left = pct > 0 ? (elapsed / pct) * (100 - pct) : audioSec * 0.2;
+						const eta = pct >= 100 ? "" : left > 90 ? ` · about ${Math.round(left / 60)} min left` : left > 5 ? ` · about ${Math.round(left / 5) * 5} s left` : "";
+						setStatus({ assetId: asset.id, name: asset.name, progress: pct, message: `Transcribing in your browser…${eta}` });
+					}
+				},
+			});
 			// a transcript stored meanwhile (the sample's precomputed one) wins over a whisper-tiny pass
 			if (memory.has(asset.id)) {
 				setStatus(null);

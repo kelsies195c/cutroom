@@ -4,10 +4,7 @@ import {
 	type AutomaticSpeechRecognitionOutput,
 } from "@huggingface/transformers";
 import type { TranscriptionSegment } from "@/transcription/types";
-import {
-	DEFAULT_CHUNK_LENGTH_SECONDS,
-	DEFAULT_STRIDE_SECONDS,
-} from "@/transcription/audio";
+import { DEFAULT_TRANSCRIPTION_SAMPLE_RATE, quietWindows } from "@/transcription/audio";
 
 export type WorkerMessage =
 	| { type: "init"; modelId: string }
@@ -116,61 +113,41 @@ async function handleInit({ modelId }: { modelId: string }) {
 	}
 }
 
-async function handleTranscribe({
-	audio,
-	language,
-}: {
-	audio: Float32Array;
-	language: string;
-}) {
+// Cutroom: the audio is cut into windows of up to 30 s at the quietest moment near each window's end, and each window
+// is one Whisper pass. Upstream handed the whole file to the pipeline (30 s windows with 5 s strides on both sides,
+// so about 1.5x the work) and reported no progress, so a 5-minute upload sat at an estimated percentage. Now every
+// window posts real progress, and cancel takes effect between windows.
+async function handleTranscribe({ audio, language }: { audio: Float32Array; language: string }) {
 	if (!transcriber) {
-		self.postMessage({
-			type: "transcribe-error",
-			error: "Model not initialized",
-		} satisfies WorkerResponse);
+		self.postMessage({ type: "transcribe-error", error: "Model not initialized" } satisfies WorkerResponse);
 		return;
 	}
-
 	cancelled = false;
-
 	try {
-		const rawResult = await transcriber(audio, {
-			chunk_length_s: DEFAULT_CHUNK_LENGTH_SECONDS,
-			stride_length_s: DEFAULT_STRIDE_SECONDS,
-			language: language === "auto" ? undefined : language,
-			return_timestamps: true,
-		});
-
-		if (cancelled) return;
-
-		const result: AutomaticSpeechRecognitionOutput = Array.isArray(rawResult)
-			? rawResult[0]
-			: rawResult;
-
+		const windows = quietWindows(audio);
 		const segments: TranscriptionSegment[] = [];
-
-		if (result.chunks) {
-			for (const chunk of result.chunks) {
-				if (chunk.timestamp && chunk.timestamp.length >= 2) {
-					segments.push({
-						text: chunk.text,
-						start: chunk.timestamp[0] ?? 0,
-						end: chunk.timestamp[1] ?? chunk.timestamp[0] ?? 0,
-					});
-				}
+		const texts: string[] = [];
+		self.postMessage({ type: "transcribe-progress", progress: 0 } satisfies WorkerResponse);
+		for (const [k, [a, b]] of windows.entries()) {
+			if (cancelled) return;
+			const raw = await transcriber(audio.subarray(a, b), { language: language === "auto" ? undefined : language, return_timestamps: true });
+			const result: AutomaticSpeechRecognitionOutput = Array.isArray(raw) ? raw[0] : raw;
+			const t0 = a / DEFAULT_TRANSCRIPTION_SAMPLE_RATE;
+			const t1 = b / DEFAULT_TRANSCRIPTION_SAMPLE_RATE;
+			texts.push(result.text);
+			for (const c of result.chunks ?? []) {
+				if (!c.timestamp?.length) continue;
+				const start = t0 + (c.timestamp[0] ?? 0);
+				// the last line of a window often has no end time: it ends with the window
+				const end = c.timestamp[1] != null ? t0 + c.timestamp[1] : t1;
+				segments.push({ text: c.text, start: Math.min(start, t1), end: Math.min(Math.max(end, start), t1) });
 			}
+			self.postMessage({ type: "transcribe-progress", progress: Math.round(((k + 1) / windows.length) * 100) } satisfies WorkerResponse);
 		}
-
-		self.postMessage({
-			type: "transcribe-complete",
-			text: result.text,
-			segments,
-		} satisfies WorkerResponse);
+		if (cancelled) return;
+		self.postMessage({ type: "transcribe-complete", text: texts.join(" ").trim(), segments } satisfies WorkerResponse);
 	} catch (error) {
 		if (cancelled) return;
-		self.postMessage({
-			type: "transcribe-error",
-			error: error instanceof Error ? error.message : "Transcription failed",
-		} satisfies WorkerResponse);
+		self.postMessage({ type: "transcribe-error", error: error instanceof Error ? error.message : "Transcription failed" } satisfies WorkerResponse);
 	}
 }
