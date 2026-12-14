@@ -182,25 +182,23 @@ async function checkOne(b, file) {
 async function main() {
 	const health = await fetch(`${BASE}/api/health`).then((r) => r.status).catch(() => 0);
 	if (health !== 200) throw new Error(`Cutroom is not answering at ${BASE}`);
-	const b = await launch();
-	await b.send("Page.enable");
-	await b.send("Runtime.enable");
-	await b.send("DOM.enable");
 	const rows = [];
-	// close Chrome even when a step throws, or the next run finds the profile locked
-	const done = () => b.close().catch(() => {});
+	// a fresh Chrome per clip (same profile, so Whisper stays cached): one tab holding three decoded videos and their
+	// audio went over the 3 GB memory cap on the third clip
 	for (const f of files) {
+		const b = await launch();
 		let r;
 		try {
+			await b.send("Page.enable");
+			await b.send("Runtime.enable");
+			await b.send("DOM.enable");
 			r = await checkOne(b, f);
-		} catch (e) {
-			await done();
-			throw e;
+		} finally {
+			await b.close().catch(() => {});
 		}
 		rows.push(r);
 		console.log(`${r.file}: ${r.durationSec}s ${r.width}x${r.height} ${r.sizeMB} MB · timeline ${r.marks.timeline}s · model ${r.marks.transcribe !== undefined && r.marks.model !== undefined ? Math.round((r.marks.transcribe - r.marks.model) * 10) / 10 : "–"}s · transcribe ${r.transcribeSec}s (${r.realtime}x real time) · ${r.segments} lines · longest stall ${r.longestStallSec}s${r.error ? ` · ERROR ${r.error}` : ""}`);
 	}
-	await done();
 	fs.mkdirSync(OUT, { recursive: true });
 	const jsonPath = path.join(OUT, "uploads.json");
 	const all = fs.existsSync(jsonPath) ? JSON.parse(fs.readFileSync(jsonPath, "utf8")) : {};

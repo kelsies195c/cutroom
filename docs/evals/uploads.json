@@ -1,0 +1,1786 @@
+{
+	"before": {
+		"date": "2026-12-14T02:25:32.960Z",
+		"cpus": 16,
+		"load": [
+			5.2,
+			5.9,
+			5.4
+		],
+		"rows": [
+			{
+				"file": "joanne-bland-selma-5min_CC-BY.mp4",
+				"durationSec": 300.1,
+				"width": 608,
+				"height": 1080,
+				"sizeMB": 44.3,
+				"marks": {
+					"asset": 0.3,
+					"timeline": 0.3,
+					"decode": 0.3,
+					"model": 0.9,
+					"transcribe": 1.9,
+					"done": 66.9
+				},
+				"transcribeSec": 65,
+				"realtime": 4.6,
+				"segments": 98,
+				"longestStallSec": 8,
+				"error": null,
+				"samples": [
+					{
+						"t": 0,
+						"p": -1,
+						"msg": ""
+					},
+					{
+						"t": 1,
+						"p": 19,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 2,
+						"p": 2,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 3,
+						"p": 3,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 4,
+						"p": 5,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 5,
+						"p": 6,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 6,
+						"p": 8,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 7,
+						"p": 10,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 8,
+						"p": 12,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 9,
+						"p": 13,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 10,
+						"p": 14,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 11,
+						"p": 16,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 12,
+						"p": 18,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 13,
+						"p": 20,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 14,
+						"p": 21,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 15,
+						"p": 23,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 16,
+						"p": 24,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 17,
+						"p": 26,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 18,
+						"p": 28,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 19,
+						"p": 30,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 20,
+						"p": 32,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 21,
+						"p": 33,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 22,
+						"p": 35,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 23,
+						"p": 36,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 24,
+						"p": 38,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 25,
+						"p": 40,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 26,
+						"p": 42,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 27,
+						"p": 43,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 28,
+						"p": 45,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 29,
+						"p": 46,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 30,
+						"p": 48,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 31,
+						"p": 50,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 32,
+						"p": 51,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 33,
+						"p": 53,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 34,
+						"p": 54,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 35,
+						"p": 56,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 36,
+						"p": 58,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 37,
+						"p": 60,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 38,
+						"p": 61,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 39,
+						"p": 63,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 40,
+						"p": 64,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 41,
+						"p": 66,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 42,
+						"p": 68,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 43,
+						"p": 70,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 44,
+						"p": 72,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 45,
+						"p": 73,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 46,
+						"p": 75,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 47,
+						"p": 76,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 48,
+						"p": 78,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 49,
+						"p": 80,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 50,
+						"p": 82,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 51,
+						"p": 83,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 52,
+						"p": 85,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 53,
+						"p": 86,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 54,
+						"p": 88,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 55,
+						"p": 90,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 56,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 57,
+						"p": 93,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 58,
+						"p": 94,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 59,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 60,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 61,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 62,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 63,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 64,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 65,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 66,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					}
+				]
+			},
+			{
+				"file": "ross-greer-brexit_CC0.mp4",
+				"durationSec": 195.7,
+				"width": 1080,
+				"height": 1920,
+				"sizeMB": 29.8,
+				"marks": {
+					"asset": 0.3,
+					"timeline": 0.3,
+					"decode": 0.3,
+					"model": 1.4,
+					"transcribe": 1.9,
+					"done": 51.2
+				},
+				"transcribeSec": 49.3,
+				"realtime": 4,
+				"segments": 57,
+				"longestStallSec": 12,
+				"error": null,
+				"samples": [
+					{
+						"t": 0,
+						"p": -1,
+						"msg": ""
+					},
+					{
+						"t": 1,
+						"p": 0,
+						"msg": "Reading audio…"
+					},
+					{
+						"t": 2,
+						"p": 1,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 3,
+						"p": 4,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 4,
+						"p": 7,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 5,
+						"p": 9,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 6,
+						"p": 12,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 7,
+						"p": 14,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 8,
+						"p": 17,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 9,
+						"p": 19,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 10,
+						"p": 22,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 11,
+						"p": 24,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 12,
+						"p": 26,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 13,
+						"p": 29,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 14,
+						"p": 31,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 15,
+						"p": 34,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 16,
+						"p": 37,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 17,
+						"p": 40,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 18,
+						"p": 42,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 19,
+						"p": 45,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 20,
+						"p": 47,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 21,
+						"p": 50,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 22,
+						"p": 52,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 23,
+						"p": 55,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 24,
+						"p": 57,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 25,
+						"p": 60,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 26,
+						"p": 63,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 27,
+						"p": 65,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 28,
+						"p": 68,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 29,
+						"p": 70,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 30,
+						"p": 73,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 31,
+						"p": 75,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 32,
+						"p": 78,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 33,
+						"p": 80,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 34,
+						"p": 82,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 35,
+						"p": 86,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 36,
+						"p": 88,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 37,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 38,
+						"p": 93,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 39,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 40,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 41,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 42,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 43,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 44,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 45,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 46,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 47,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 48,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 49,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 50,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					}
+				]
+			},
+			{
+				"file": "stewart-copeland-spyro-qa_CC-BY.mp4",
+				"durationSec": 307.7,
+				"width": 720,
+				"height": 1280,
+				"sizeMB": 90.9,
+				"marks": {
+					"asset": 0.4,
+					"timeline": 0.4,
+					"decode": 0.4,
+					"model": 1.4,
+					"transcribe": 2,
+					"done": 63.6
+				},
+				"transcribeSec": 61.7,
+				"realtime": 5,
+				"segments": 89,
+				"longestStallSec": 4,
+				"error": null,
+				"samples": [
+					{
+						"t": 0,
+						"p": -1,
+						"msg": ""
+					},
+					{
+						"t": 1,
+						"p": 0,
+						"msg": "Reading audio…"
+					},
+					{
+						"t": 2,
+						"p": 0,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 3,
+						"p": 2,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 4,
+						"p": 4,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 5,
+						"p": 6,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 6,
+						"p": 7,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 7,
+						"p": 8,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 8,
+						"p": 10,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 9,
+						"p": 12,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 10,
+						"p": 13,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 11,
+						"p": 15,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 12,
+						"p": 17,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 13,
+						"p": 19,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 14,
+						"p": 20,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 15,
+						"p": 22,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 16,
+						"p": 23,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 17,
+						"p": 25,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 18,
+						"p": 26,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 19,
+						"p": 28,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 20,
+						"p": 30,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 21,
+						"p": 32,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 22,
+						"p": 33,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 23,
+						"p": 35,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 24,
+						"p": 36,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 25,
+						"p": 38,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 26,
+						"p": 39,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 27,
+						"p": 41,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 28,
+						"p": 43,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 29,
+						"p": 44,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 30,
+						"p": 46,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 31,
+						"p": 48,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 32,
+						"p": 49,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 33,
+						"p": 51,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 34,
+						"p": 52,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 35,
+						"p": 54,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 36,
+						"p": 56,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 37,
+						"p": 58,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 38,
+						"p": 59,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 39,
+						"p": 61,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 40,
+						"p": 62,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 41,
+						"p": 64,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 42,
+						"p": 65,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 43,
+						"p": 67,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 44,
+						"p": 69,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 45,
+						"p": 71,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 46,
+						"p": 72,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 47,
+						"p": 74,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 48,
+						"p": 75,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 49,
+						"p": 77,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 50,
+						"p": 79,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 51,
+						"p": 80,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 52,
+						"p": 82,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 53,
+						"p": 83,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 54,
+						"p": 85,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 55,
+						"p": 87,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 56,
+						"p": 88,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 57,
+						"p": 90,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 58,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 59,
+						"p": 93,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 60,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 61,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 62,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 63,
+						"p": 95,
+						"msg": "Transcribing in your browser…"
+					}
+				]
+			}
+		]
+	},
+	"after": {
+		"date": "2026-12-14T02:28:45.605Z",
+		"cpus": 16,
+		"load": [
+			6.9,
+			6.1,
+			5.6
+		],
+		"rows": [
+			{
+				"file": "joanne-bland-selma-5min_CC-BY.mp4",
+				"durationSec": 300.1,
+				"width": 608,
+				"height": 1080,
+				"sizeMB": 44.3,
+				"marks": {
+					"asset": 0.3,
+					"timeline": 0.3,
+					"decode": 0.3,
+					"model": 0.9,
+					"transcribe": 3.5,
+					"done": 61.4
+				},
+				"transcribeSec": 57.9,
+				"realtime": 5.2,
+				"segments": 97,
+				"longestStallSec": 12,
+				"error": null,
+				"samples": [
+					{
+						"t": 0,
+						"p": -1,
+						"msg": ""
+					},
+					{
+						"t": 1,
+						"p": 19,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 2,
+						"p": 99,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 3,
+						"p": 99,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 4,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 5,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 6,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 7,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 8,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 9,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 10,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 11,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 12,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 13,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 14,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 15,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 16,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 17,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 18,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 19,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 20,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 21,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 22,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 23,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 24,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 25,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 26,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 27,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 28,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 29,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 30,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 31,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 32,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 33,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 34,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 35,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 36,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 37,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 38,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 39,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 40,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 41,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 42,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 43,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 44,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 45,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 46,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 47,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 48,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 49,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 50,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 51,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 52,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 53,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 54,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 55,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 56,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 57,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 58,
+						"p": 91,
+						"msg": "Transcribing in your browser… · about 5 "
+					},
+					{
+						"t": 59,
+						"p": 91,
+						"msg": "Transcribing in your browser… · about 5 "
+					},
+					{
+						"t": 60,
+						"p": 91,
+						"msg": "Transcribing in your browser… · about 5 "
+					},
+					{
+						"t": 61,
+						"p": 91,
+						"msg": "Transcribing in your browser… · about 5 "
+					}
+				]
+			},
+			{
+				"file": "ross-greer-brexit_CC0.mp4",
+				"durationSec": 195.7,
+				"width": 1080,
+				"height": 1920,
+				"sizeMB": 29.8,
+				"marks": {
+					"asset": 0.3,
+					"timeline": 0.3,
+					"decode": 0.3,
+					"model": 1.4,
+					"transcribe": 2.9,
+					"done": 33.2
+				},
+				"transcribeSec": 30.3,
+				"realtime": 6.5,
+				"segments": 59,
+				"longestStallSec": 5,
+				"error": null,
+				"samples": [
+					{
+						"t": 0,
+						"p": -1,
+						"msg": ""
+					},
+					{
+						"t": 1,
+						"p": 0,
+						"msg": "Reading audio…"
+					},
+					{
+						"t": 2,
+						"p": 99,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 3,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 4,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 5,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 6,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 7,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 8,
+						"p": 14,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 9,
+						"p": 14,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 10,
+						"p": 14,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 11,
+						"p": 29,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 12,
+						"p": 29,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 13,
+						"p": 29,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 14,
+						"p": 29,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 15,
+						"p": 29,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 16,
+						"p": 43,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 17,
+						"p": 43,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 18,
+						"p": 43,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 19,
+						"p": 43,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 20,
+						"p": 43,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 21,
+						"p": 57,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 22,
+						"p": 57,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 23,
+						"p": 57,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 24,
+						"p": 57,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 25,
+						"p": 71,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 26,
+						"p": 71,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 27,
+						"p": 71,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 28,
+						"p": 71,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 29,
+						"p": 86,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 30,
+						"p": 86,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 31,
+						"p": 86,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 32,
+						"p": 86,
+						"msg": "Transcribing in your browser…"
+					}
+				]
+			},
+			{
+				"file": "stewart-copeland-spyro-qa_CC-BY.mp4",
+				"durationSec": 307.7,
+				"width": 720,
+				"height": 1280,
+				"sizeMB": 90.9,
+				"marks": {
+					"asset": 0.4,
+					"timeline": 0.4,
+					"decode": 0.4,
+					"model": 1.5,
+					"transcribe": 3.8,
+					"done": 48.3
+				},
+				"transcribeSec": 44.5,
+				"realtime": 6.9,
+				"segments": 80,
+				"longestStallSec": 4,
+				"error": null,
+				"samples": [
+					{
+						"t": 0,
+						"p": -1,
+						"msg": ""
+					},
+					{
+						"t": 1,
+						"p": 0,
+						"msg": "Reading audio…"
+					},
+					{
+						"t": 2,
+						"p": 24,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 3,
+						"p": 99,
+						"msg": "Loading Whisper (first time only)…"
+					},
+					{
+						"t": 4,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 5,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 6,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 7,
+						"p": 0,
+						"msg": "Transcribing in your browser… · about 60"
+					},
+					{
+						"t": 8,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 9,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 10,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 11,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 12,
+						"p": 9,
+						"msg": "Transcribing in your browser… · about 45"
+					},
+					{
+						"t": 13,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 14,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 15,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 16,
+						"p": 18,
+						"msg": "Transcribing in your browser… · about 40"
+					},
+					{
+						"t": 17,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 18,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 19,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 20,
+						"p": 27,
+						"msg": "Transcribing in your browser… · about 35"
+					},
+					{
+						"t": 21,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 22,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 23,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 24,
+						"p": 36,
+						"msg": "Transcribing in your browser… · about 30"
+					},
+					{
+						"t": 25,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 26,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 27,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 28,
+						"p": 45,
+						"msg": "Transcribing in your browser… · about 25"
+					},
+					{
+						"t": 29,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 30,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 31,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 32,
+						"p": 55,
+						"msg": "Transcribing in your browser… · about 20"
+					},
+					{
+						"t": 33,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 34,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 35,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 36,
+						"p": 64,
+						"msg": "Transcribing in your browser… · about 15"
+					},
+					{
+						"t": 37,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 38,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 39,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 40,
+						"p": 73,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 41,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 42,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 43,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 44,
+						"p": 82,
+						"msg": "Transcribing in your browser… · about 10"
+					},
+					{
+						"t": 45,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 46,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 47,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					},
+					{
+						"t": 48,
+						"p": 91,
+						"msg": "Transcribing in your browser…"
+					}
+				]
+			}
+		]
+	}
+}
