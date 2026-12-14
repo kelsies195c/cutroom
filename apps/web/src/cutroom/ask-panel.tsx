@@ -19,7 +19,7 @@ import { type Host, HostContext } from "./host";
 import { library } from "./library";
 import { fmtTime, seqDuration } from "./model";
 import { statementNames } from "./program";
-import { fillSampleProject, loadSampleMeta, placeOnTimeline, SAMPLE_FLAG } from "./sample";
+import { fillSampleProject, loadSampleMeta, openSampleProject, placeOnTimeline, type SampleKind, sampleOf } from "./sample";
 import { makeTool, useSavedTools } from "./saved-tools";
 import { createTools } from "./tools";
 import { ensureTranscript, getTranscribeStatus, onTranscribeStatus, type TranscribeStatus } from "./transcripts";
@@ -83,6 +83,7 @@ function useAskController() {
 	const [recent, setRecent] = useState<Surface[]>([]);
 	const [suggestions, setSuggestions] = useState<string[]>(DEFAULT_SUGGESTIONS);
 	const [credit, setCredit] = useState("");
+	const [sample, setSample] = useState<SampleKind | null>(null);
 	const [transcribe, setTranscribe] = useState<TranscribeStatus>(getTranscribeStatus());
 	const abortRef = useRef<AbortController | null>(null);
 	const pending = useSavedTools((s) => s.pending);
@@ -113,15 +114,17 @@ function useAskController() {
 			if (m.suggestions?.length) setSuggestions(m.suggestions);
 			setCredit(m.credit ?? "");
 		};
-		if (localStorage.getItem(SAMPLE_FLAG) === projectId && !editor.media.getAssets().length) {
+		const kind = sampleOf(projectId);
+		setSample(kind);
+		if (kind && !editor.media.getAssets().length) {
 			// eslint-disable-next-line react-hooks/set-state-in-effect -- shows the one-time sample download
 			setBusy("Loading the sample video…");
-			fillSampleProject(editor)
-				.then(() => loadSampleMeta().then(useMeta))
+			fillSampleProject(editor, kind)
+				.then(() => loadSampleMeta(kind).then(useMeta))
 				.catch((err) => setError(errorText(err)))
 				.finally(() => setBusy(null));
-		} else if (localStorage.getItem(SAMPLE_FLAG) === projectId) {
-			loadSampleMeta()
+		} else if (kind) {
+			loadSampleMeta(kind)
 				.then(useMeta)
 				.catch(() => {});
 		}
@@ -132,12 +135,12 @@ function useAskController() {
 	}, []);
 	useEffect(() => {
 		// The sample ships its transcript (stored right after the asset lands); only uploads go through Whisper.
-		const isSample = localStorage.getItem(SAMPLE_FLAG) === projectId;
+		const isSample = !!sampleOf(projectId);
 		if (!isSample) for (const a of assets) if (a.type === "video" || a.type === "audio") void ensureTranscript(a);
 		// An upload into an empty project lands on the main track, ready to ask about.
 		const main = editor.scenes.getActiveSceneOrNull()?.tracks.main;
 		const first = assets.find((a) => a.type === "video");
-		if (main && !main.elements.length && first && localStorage.getItem(SAMPLE_FLAG) !== projectId) placeOnTimeline(editor, first);
+		if (main && !main.elements.length && first && !isSample) placeOnTimeline(editor, first);
 	}, [assets]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const context = useCallback(async () => {
@@ -272,6 +275,10 @@ function useAskController() {
 		recent,
 		suggestions,
 		credit,
+		sample,
+		openSample: async (kind: SampleKind) => {
+			window.location.assign(`/editor/${await openSampleProject(editor, kind)}`);
+		},
 		transcribe,
 		previewing,
 		hasEdit,
@@ -313,7 +320,7 @@ export function AskPanel() {
 				{open ? (
 					<History current={surface} streaming={streaming} question={a.surface?.question} suggestions={a.suggestions} recent={a.recent} onPick={(s) => void a.ask(s, true)} onRecent={(s) => void a.session.discard().then(() => a.show(s))} disabled={streaming} />
 				) : (
-					<Welcome suggestions={a.suggestions} credit={a.credit} onPick={(s) => void a.ask(s, true)} recent={a.recent} onRecent={(s) => void a.session.discard().then(() => a.show(s))} disabled={!!busy && !streaming} />
+					<Welcome sample={a.sample} onOpenTakes={() => void a.openSample("takes")} suggestions={a.suggestions} credit={a.credit} onPick={(s) => void a.ask(s, true)} recent={a.recent} onRecent={(s) => void a.session.discard().then(() => a.show(s))} disabled={!!busy && !streaming} />
 				)}
 			</div>
 			<form
@@ -426,7 +433,7 @@ const STEPS = [
 	["Apply", "or discard, undo works"],
 ];
 
-function Welcome({ suggestions, credit, onPick, recent, onRecent, disabled }: { suggestions: string[]; credit: string; onPick: (s: string) => void; recent: Surface[]; onRecent: (s: Surface) => void; disabled: boolean }) {
+function Welcome({ sample, onOpenTakes, suggestions, credit, onPick, recent, onRecent, disabled }: { sample: SampleKind | null; onOpenTakes: () => void; suggestions: string[]; credit: string; onPick: (s: string) => void; recent: Surface[]; onRecent: (s: Surface) => void; disabled: boolean }) {
 	return (
 		<div className="flex flex-col gap-5">
 			<div className="flex flex-col gap-1.5">
@@ -461,6 +468,12 @@ function Welcome({ suggestions, credit, onPick, recent, onRecent, disabled }: { 
 				))}
 				{credit && <span className="text-muted-foreground text-[10px] leading-snug">{credit}</span>}
 			</div>
+			{sample === "main" && (
+				<button type="button" onClick={onOpenTakes} className="hover:border-primary/40 hover:bg-accent group flex flex-col gap-0.5 rounded-md border border-dashed px-3 py-2 text-left">
+					<span className="text-xs font-semibold">Best take on a raw tape →</span>
+					<span className="text-muted-foreground text-[11px] leading-snug">A second sample: unedited footage where the same line is said four times, with a false start and “let’s start over”.</span>
+				</button>
+			)}
 			{recent.length > 0 && (
 				<div className="flex flex-col gap-1.5">
 					<span className="text-muted-foreground text-[11px] font-semibold tracking-wide uppercase">This session</span>

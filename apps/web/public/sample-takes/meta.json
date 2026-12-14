@@ -1,0 +1,16 @@
+{
+	"title": "Raw tape with retakes (sample)",
+	"video": "takes.mp4",
+	"transcript": "transcript.json",
+	"durationSec": 133.0,
+	"width": 1280,
+	"height": 720,
+	"fps": 30,
+	"credit": "Sample: raw White House tape of a weekly address recording, 9 April 2009 (public domain, courtesy Barack Obama Presidential Library). No endorsement implied.",
+	"suggestions": [
+		"Pick the best take of \"These are challenges that no single nation can confront alone\" and remove the others",
+		"Remove the false starts and the crew talk",
+		"Tighten it and cut the long pauses",
+		"Remove every um and uh"
+	]
+}

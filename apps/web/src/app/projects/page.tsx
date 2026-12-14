@@ -66,7 +66,7 @@ import { DeleteProjectDialog } from "@/project/components/delete-project-dialog"
 import { ProjectInfoDialog } from "@/project/components/project-info-dialog";
 import { RenameProjectDialog } from "@/project/components/rename-project-dialog";
 import { cn } from "@/utils/ui";
-import { createSampleProject, SAMPLE_FLAG } from "@/cutroom/sample";
+import { createSampleProject, openSampleProject, SAMPLE_FLAG } from "@/cutroom/sample";
 const formatProjectDuration = ({
 	duration,
 }: {
@@ -199,6 +199,7 @@ function ProjectsHeader() {
 				<div className="flex items-center gap-3 md:gap-4">
 					<SearchBar className="hidden md:block" />
 					<SampleProjectButton />
+					<TakesSampleButton />
 					<NewProjectButton />
 				</div>
 			</div>
@@ -530,6 +531,22 @@ function SampleProjectButton() {
 			onClick={async () => router.push(`/editor/${await createSampleProject(editor)}`)}
 		>
 			Open the sample
+		</Button>
+	);
+}
+
+function TakesSampleButton() {
+	const editor = useEditor();
+	const router = useRouter();
+	return (
+		<Button
+			size="lg"
+			variant="outline"
+			className="hidden px-5 md:flex md:px-6"
+			title="Raw footage where the same line is said several times: try best take"
+			onClick={async () => router.push(`/editor/${await openSampleProject(editor, "takes")}`)}
+		>
+			Raw takes sample
 		</Button>
 	);
 }
