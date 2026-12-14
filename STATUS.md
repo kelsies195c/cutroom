@@ -1,7 +1,7 @@
 # Status — Cutroom
 Hackathon: Burn The Chat (OpenUI by Thesys) · Track: Application · Deadline: 21 Dec 2026 10:59 TR
 Idea: a browser video editor where each request previews the edit on the real timeline and gets its own generated tool.
-Working tree: clean · Last commit: see `git log` (2026-12-12)
+Working tree: branch `app-v2` (round 2, 14 Dec), local only, not pushed or deployed · Last commit: see `git log`
 
 ## Works (verified 2026-12-12)
 - Live on AWS Amplify: https://main.dwwyop1fzt7ok.amplifyapp.com; sample opens, "tighten" with the real model in 2.0 s, WebGPU preview, Discard restores
@@ -10,20 +10,30 @@ Working tree: clean · Last commit: see `git log` (2026-12-12)
   second NASA video re-verified with the real model on the WebGPU preview (see "NASA sample check")
 - Real WebGPU preview (Chrome + Vulkan); stale-frame bug fixed
 - typecheck 0 errors, vitest 27/27, `next build` without backend env
+## Round 2 on `app-v2` (2026-12-14, not deployed)
+- The generated tool docks under the preview, over the timeline; the Ask sidebar keeps the question box and history
+- Second sample "Raw takes sample": a public-domain raw tape with the same line said four times; takes detection
+  marks the clean take best (unit test on the shipped transcript)
+- New tool `edit.remove` (named lines, spans, fillers and hesitations, keep-only); guard retries for unshown blocks
+  and tool inputs no control changes; prose answers become a Note screen
+- Eval of 20 requests beyond the suggestions: 20/20 on `next start` (13/20 before the fixes), `docs/evals/RESULTS.md`
+- Uploads: Whisper window by window with real progress; 3 vertical clips 65.0/49.3/61.7 s → 57.9/30.3/44.5 s
+  (`docs/evals/UPLOADS.md`); typecheck clean, vitest 39/39
 ## Not working / mocked / missing
-- Best take on the sample has two versions of one point (short/long, answers to two related questions), not
-  stumbled retakes of a single line; a raw recording with retakes would show it better
+- The first-visit sample's best take is still a short/long pair; true retakes are in the second sample
+- No license-clear ~5 min vertical phone clip with street noise found for the upload check (room noise only)
 - No demo video, X post or form yet
 ## Phase
 Submitted
 ## Next 3
 1. Demo approved and on YouTube (done)
 2. Submission form sent (done); X post tagging @openuidev is mandatory, confirm it is up
-3. Optional: your own raw recording with real retakes as the sample
+3. Merge `app-v2` into main and push (that deploys); decide whether the raw tape becomes the first sample
 
 ## Credits
 No paid cloud used. Model: about 45 calls during checks.
 ## Log
+- 2026-12-14: round 2 on `app-v2`: tool dock, raw-takes sample, edit.remove, eval 20 requests, upload check
 - 2026-12-12: deployed to Amplify (eu-central-1), live check passed
 - 2026-12-12: built, all surfaces verified; polish pass; WebGPU check + compositor fix
 - 2026-12-12: TTS sample replaced with NASA OSIRIS-REx interviews; surfaces re-verified
