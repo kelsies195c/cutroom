@@ -422,7 +422,7 @@ export function Building({ early }: { early: boolean }) {
 const STEPS = [
 	["Ask", "in plain words"],
 	["Preview", "on the real timeline"],
-	["Steer", "with controls built for it"],
+	["Steer", "with the tool built for it"],
 	["Apply", "or discard, undo works"],
 ];
 
@@ -432,8 +432,8 @@ function Welcome({ suggestions, credit, onPick, recent, onRecent, disabled }: { 
 			<div className="flex flex-col gap-1.5">
 				<h2 className="text-lg leading-tight font-semibold">Every request becomes its own tool</h2>
 				<p className="text-muted-foreground text-xs leading-relaxed">
-					Cutroom makes the edit on your timeline first, then builds the controls for that one job: players, dials, chips, trim handles. Moving them
-					changes the timeline live, with no model call.
+					Cutroom makes the edit on your timeline first, then opens a tool for that one job under the preview: players, dials, chips, trim handles.
+					Moving them changes the timeline live, with no model call.
 				</p>
 			</div>
 			<ol className="grid grid-cols-4 gap-1.5">

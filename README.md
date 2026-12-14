@@ -8,12 +8,13 @@
 
 **Demo video (1:13):** https://youtu.be/13XPOOVY3jc · **Live:** https://main.dwwyop1fzt7ok.amplifyapp.com
 
-Cutroom is a video editor in the browser with an Ask panel. Ask for an edit in plain words ("tighten the intro",
-"pick the best take", "make YouTube chapters"). The edit shows up on the real timeline first. Then the model writes,
-in OpenUI Lang, a control surface for that one job, built from small generic parts: synced players, a dial, cut
-chips, a transcript strip with draggable chapter markers, a storyboard you can drag and trim. Every control changes
-the timeline live, with no model call. Apply, Discard and Ctrl+Z work like any edit. **Save as tool** pins the screen
-to a Tools sidebar so it runs on your next video, again with no model call.
+Cutroom is a video editor in the browser. Ask for an edit in plain words ("tighten the intro", "pick the best take",
+"cut the part about the weather", "make YouTube chapters"). The edit shows up on the real timeline first. Then the
+model writes, in OpenUI Lang, a tool for that one job and docks it under the preview, over the timeline: synced
+players, a dial, cut chips, a transcript strip with draggable chapter markers, a storyboard you can drag and trim.
+Every control changes the timeline live, with no model call. Apply, Discard and Ctrl+Z work like any edit. **Save as
+tool** pins the screen to the Tools tab so it runs on your next video, again with no model call. The Ask sidebar
+keeps only the question box, suggestions and this session's tools.
 
 | Tighten | Best take | Chapters | Moments to clips | 30 s teaser |
 |---|---|---|---|---|
@@ -83,6 +84,7 @@ updates one layer of a preview plan shown on the real timeline, so edits on one 
 | `teaser.shots` | Strong lines spread over the video, trimmed to a target length |
 | `timeline.state`, `media.assets` | What is on the timeline and in the project |
 | `edit.tighten` | Cut pauses longer than N s in a range; keep any cut the user restores |
+| `edit.remove` | Remove transcript lines, timeline spans, filler words and mid-sentence hesitations, or keep only some lines; each removed part can be put back |
 | `edit.useTake` | Keep one take, remove the others |
 | `edit.clips` | Put chosen moments on a Clips track, aligned with where they happen |
 | `edit.chapters` | Chapter markers on the timeline + YouTube description text |
