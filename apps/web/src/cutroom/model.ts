@@ -218,7 +218,7 @@ export function findFillers(segs: Seg[], { hesitation = 0.45 }: { hesitation?: n
 // ---------- text helpers ----------
 
 const FILLERS = new Set(["um", "uh", "er", "erm", "ah", "hmm", "mm", "uhh", "umm"]);
-const RESTARTS = /\b(sorry|wait|let me (start|try) (again|over)|start again|one more time|take two|oops)\b/i;
+const RESTARTS = /\b(sorry|wait|let me (start|try) (again|over)|(let's )?start (again|over)|from the top|one more time|take two|oops)\b/i;
 const STOP = new Set(
 	"a an the and or but so to of in on at for with is are was were be been it its this that these those i you we they he she my your our their me us them just very really then than there here as by from up out about into over can will would could should do does did have has had not no yes".split(
 		" ",
@@ -302,19 +302,29 @@ function speechBlocks(segs: Seg[], joinGap = 0.9): Seg[] {
 
 /** Repeated takes of the same line: blocks with near-identical text, or the same opening, close in time. */
 export function findTakes(segs: Seg[], { phrase, maxSpread = 120 }: { phrase?: string; maxSpread?: number } = {}): TakeGroup[] {
-	const groups: Seg[][] = [];
-	for (const s of speechBlocks(segs)) {
-		const t = tokens(s.text);
-		if (t.length < 2) continue;
-		const g = groups.find((grp) => {
-			const rep = grp.reduce((x, y) => (tokens(y.text).length > tokens(x.text).length ? y : x));
-			const rt = tokens(rep.text);
-			return s.start - grp[grp.length - 1].end < maxSpread && (similarity(t, rt) >= 0.6 || isPrefixTake(t, rt) || isPrefixTake(rt, t) || openingRun(t, rt) >= 5);
-		});
-		if (g) g.push(s);
-		else groups.push([s]);
-	}
-	const repeated = groups.filter((g) => g.length >= 2);
+	const groupUnits = (units: Seg[]) => {
+		const groups: Seg[][] = [];
+		for (const s of units) {
+			const t = tokens(s.text);
+			if (t.length < 2) continue;
+			const g = groups.find((grp) => {
+				const rep = grp.reduce((x, y) => (tokens(y.text).length > tokens(x.text).length ? y : x));
+				const rt = tokens(rep.text);
+				if (s.start - grp[grp.length - 1].end >= maxSpread) return false;
+				// a short false start ("These are chain, start over.") belongs to the line it starts
+				const short = (x: Seg) => RESTARTS.test(x.text) && tokens(x.text).length <= 8;
+				const falseStart = (short(s) || (grp.length === 1 && short(grp[0]))) && openingRun(t, rt) >= 2;
+				return falseStart || similarity(t, rt) >= 0.6 || isPrefixTake(t, rt) || isPrefixTake(rt, t) || openingRun(t, rt) >= 5;
+			});
+			if (g) g.push(s);
+			else groups.push([s]);
+		}
+		return groups.filter((g) => g.length >= 2);
+	};
+	// Takes are whole answers (an interview's short and long version of a point). But on a raw tape with retakes
+	// ("let's start over") a block runs from one attempt into the next, so there the takes are single lines.
+	let repeated = groupUnits(speechBlocks(segs));
+	if (repeated.some((g) => g.some((b) => RESTARTS.test(b.text)))) repeated = groupUnits(segs);
 	const out = repeated.map((g, gi) => scoreTakes(g, `t${gi + 1}`));
 	if (!phrase?.trim()) return out;
 	const p = tokens(phrase).filter((w) => !STOP.has(w));
@@ -345,12 +355,14 @@ function scoreTakes(group: Seg[], gid: string): TakeGroup {
 				stumbles++;
 				notes.push(`repeats “${t[k]}”`);
 			}
-		if (RESTARTS.test(s.text)) {
+		// a restart cue, or a line broken off mid-way and begun again ("These challenges -- these are…")
+		if (RESTARTS.test(s.text) || /\s(--|—)\s*\S/.test(s.text.trim())) {
 			stumbles++;
 			notes.push("restart");
 		}
-		// a cut-off take, not a complete shorter version of the answer
-		if (t.length < fullLen * 0.8 && (isPrefixTake(t, tokens(full.text)) || !/[.!?]["”]?\s*$/.test(s.text))) {
+		// a cut-off take, not a complete shorter version of the answer; a trailing dash is always cut off
+		const brokenOff = /(--|—|…)\s*$/.test(s.text.trim());
+		if (brokenOff || (t.length < fullLen * 0.8 && (isPrefixTake(t, tokens(full.text)) || RESTARTS.test(s.text) || !/[.!?]["”]?\s*$/.test(s.text)))) {
 			stumbles += 2;
 			notes.push("incomplete");
 		}
