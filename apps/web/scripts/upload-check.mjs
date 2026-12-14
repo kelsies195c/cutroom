@@ -55,6 +55,10 @@ async function launch() {
 			d.error ? rej(new Error(d.error.message)) : res(d.result);
 		}
 	});
+	ws.addEventListener("close", () => {
+		for (const [, rej] of pending.values()) rej(new Error("Chrome closed the DevTools connection"));
+		pending.clear();
+	});
 	const send = (method, params = {}) =>
 		new Promise((res, rej) => {
 			const i = ++id;
@@ -98,7 +102,8 @@ async function waitFor(b, expr, ms) {
 		if (await b.ev(expr).catch(() => false)) return true;
 		await sleep(250);
 	}
-	return false;
+	const where = await b.ev("location.href").catch(() => "?");
+	throw new Error(`timed out on ${where} waiting for: ${expr.slice(0, 120)}`);
 }
 
 async function checkOne(b, file) {
@@ -109,14 +114,17 @@ async function checkOne(b, file) {
 	await waitFor(b, `document.readyState === "complete"`, 30000);
 	await b.ev(`localStorage.setItem("cutroom.sample.v2", "skip"), localStorage.setItem("mobile-acknowledged", "true")`);
 	await b.send("Page.navigate", { url: `${BASE}/projects` });
-	await waitFor(b, `location.pathname === "/projects" && [...document.querySelectorAll("button")].some((x) => /New project/.test(x.textContent))`, 60000);
-	await b.ev(`[...document.querySelectorAll("button")].find((x) => /New project/.test(x.textContent)).click()`);
+	await waitFor(b, `location.pathname === "/projects" && [...document.querySelectorAll("button")].some((x) => /^New project\s*New$/.test(x.textContent.trim()))`, 60000);
+	// the button is server-rendered: a click before hydration does nothing, so click until the editor opens
+	for (let i = 0; i < 30; i++) {
+		await b.ev(`[...document.querySelectorAll("button")].find((x) => /^New project\s*New$/.test(x.textContent.trim()))?.click()`);
+		if (await waitFor(b, `location.pathname.startsWith("/editor/")`, 2000).catch(() => false)) break;
+	}
 	await waitFor(b, `location.pathname.startsWith("/editor/") && !!window.__cutroomEditor && window.__cutroomEditor.media.getAssets().length === 0 && !!document.querySelector('input[type="file"]')`, 60000);
 	await sleep(1500);
-	const { root } = await b.send("DOM.getDocument", { depth: -1, pierce: true });
-	const { nodeId } = await b.send("DOM.querySelector", { nodeId: root.nodeId, selector: 'input[type="file"]' });
+	const { result } = await b.send("Runtime.evaluate", { expression: `document.querySelector('input[type="file"]')` });
 	const t0 = Date.now();
-	await b.send("DOM.setFileInputFiles", { nodeId, files: [file] });
+	await b.send("DOM.setFileInputFiles", { objectId: result.objectId, files: [file] });
 	const marks = {};
 	const samples = [];
 	let segments = null;
@@ -179,18 +187,27 @@ async function main() {
 	await b.send("Runtime.enable");
 	await b.send("DOM.enable");
 	const rows = [];
+	// close Chrome even when a step throws, or the next run finds the profile locked
+	const done = () => b.close().catch(() => {});
 	for (const f of files) {
-		const r = await checkOne(b, f);
+		let r;
+		try {
+			r = await checkOne(b, f);
+		} catch (e) {
+			await done();
+			throw e;
+		}
 		rows.push(r);
 		console.log(`${r.file}: ${r.durationSec}s ${r.width}x${r.height} ${r.sizeMB} MB · timeline ${r.marks.timeline}s · model ${r.marks.transcribe !== undefined && r.marks.model !== undefined ? Math.round((r.marks.transcribe - r.marks.model) * 10) / 10 : "–"}s · transcribe ${r.transcribeSec}s (${r.realtime}x real time) · ${r.segments} lines · longest stall ${r.longestStallSec}s${r.error ? ` · ERROR ${r.error}` : ""}`);
 	}
-	await b.close();
+	await done();
 	fs.mkdirSync(OUT, { recursive: true });
 	const jsonPath = path.join(OUT, "uploads.json");
 	const all = fs.existsSync(jsonPath) ? JSON.parse(fs.readFileSync(jsonPath, "utf8")) : {};
 	all[LABEL] = { date: new Date().toISOString(), cpus: os.cpus().length, load: os.loadavg().map((x) => Math.round(x * 10) / 10), rows };
 	fs.writeFileSync(jsonPath, JSON.stringify(all, null, "\t"));
 	fs.writeFileSync(path.join(OUT, "UPLOADS.md"), report(all));
+	console.log(`Wrote docs/evals/UPLOADS.md (${LABEL}).`);
 }
 
 function report(all) {
@@ -212,4 +229,5 @@ function report(all) {
 	return lines.join("\n");
 }
 
+process.on("exit", (code) => code === 0 && !fs.existsSync(path.join(OUT, "uploads.json")) && console.error("exited before writing results"));
 await main();
