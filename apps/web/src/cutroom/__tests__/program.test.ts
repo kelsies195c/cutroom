@@ -100,6 +100,13 @@ describe("wiring guard", () => {
 		expect(probs.some((x) => x.startsWith("grid:"))).toBe(true);
 		expect(probs.some((x) => x.startsWith("found:"))).toBe(false);
 	});
+	it("flags a tool input that no control changes", async () => {
+		const { wiringProblems } = await import("../program");
+		const p = ["$gap = 2", "$t = 1.5", 's = Query("audio.silences", {minGap: $gap, threshold: $t}, {gaps: []})', 'k = Slider("Min pause", $gap, 0.5, 5, 0.5)'].join("\n");
+		const probs = wiringProblems(p);
+		expect(probs.some((x) => x.startsWith("$t "))).toBe(true);
+		expect(probs.some((x) => x.startsWith("$gap "))).toBe(false);
+	});
 });
 
 describe("worked examples", () => {

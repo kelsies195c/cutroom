@@ -85,6 +85,14 @@ export function wiringProblems(program: string): string[] {
 		const rest = program.replace(new RegExp(`^\\s*${x.name}\\s*=.*$`, "m"), "");
 		if (!new RegExp(`(?<![.$\\w])${x.name}\\b`).test(rest)) out.push(`${x.name}: defined but never shown. Put it in root's blocks (or inside another block), or delete it.`);
 	}
+	// a knob the tool reads but nothing on screen sets (seen: "$minGap = 2" fed to audio.silences with no Slider)
+	const lines = program.split("\n");
+	for (const v of new Set([...program.matchAll(/^\s*(\$\w+)\s*=/gm)].map((m) => m[1]))) {
+		const esc = v.replace("$", "\\$");
+		const used = lines.filter((l) => new RegExp(`${esc}\\b`).test(l) && !new RegExp(`^\\s*${esc}\\s*=`).test(l));
+		if (used.length && used.every((l) => /\b(Query|Mutation)\(/.test(l)))
+			out.push(`${v} sets the tool's input but no control on screen changes it. Add a Slider (or Dial, Toggle, Segmented) bound to ${v}.`);
+	}
 	return out;
 }
 
