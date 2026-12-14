@@ -50,6 +50,18 @@ describe("self-heal", () => {
 		expect(res.program).toBe(GOOD);
 		expect(bodies[1].retry).toMatch(/root = Surface/);
 	});
+	it("shows the model's words as a Note when it answers in prose twice", async () => {
+		const res = await generate({
+			question: "make the colors warmer",
+			schema,
+			componentNames: names,
+			fetcher: (async () => stream('Sorry, "color grading" isn\'t something I can do here.')) as unknown as typeof fetch,
+		});
+		expect(res.retried).toBe(true);
+		expect(res.program).toMatch(/^root = Surface\("No edit for this one"/);
+		expect(res.program).toContain("color grading");
+		expect(guardProgram(res.program, schema, names).problems).toEqual([]);
+	});
 	it("merges a follow-up patch into the current screen", async () => {
 		const res = await generate({
 			question: "more aggressive",
@@ -70,5 +82,34 @@ describe("extractProgram", () => {
 		expect(p).toContain(`picks = Query("teaser.shots"`);
 		expect(p).not.toContain("$picks");
 		expect(p).toContain("$order");
+	});
+});
+
+describe("wiring guard", () => {
+	it("flags a block never shown and a Query listed in root", async () => {
+		const { wiringProblems } = await import("../program");
+		const p = [
+			'root = Surface("Supercut", m.summary, [found, board])',
+			'm = Query("transcript.search", {query: "x"}, {moments: [], summary: ""})',
+			'board = Query("edit.storyboard", {shots: m.moments}, {shots: []})',
+			'found = Text(m.summary, "muted")',
+			"grid = CardGrid([])",
+		].join("\n");
+		const probs = wiringProblems(p);
+		expect(probs.some((x) => x.startsWith('root: "board"'))).toBe(true);
+		expect(probs.some((x) => x.startsWith("grid:"))).toBe(true);
+		expect(probs.some((x) => x.startsWith("found:"))).toBe(false);
+	});
+});
+
+describe("worked examples", () => {
+	it("pass the guard, wiring included", async () => {
+		const { EXAMPLES } = await import("../prompt");
+		const schema = promptLibrary.toJSONSchema();
+		const names = Object.keys(promptLibrary.components);
+		for (const ex of EXAMPLES) {
+			const program = ex.split("\n").slice(1).join("\n");
+			expect(guardProgram(program, schema, names).problems, ex.split("\n")[0]).toEqual([]);
+		}
 	});
 });

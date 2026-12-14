@@ -63,10 +63,29 @@ export function guardProgram(program: string, schema: LibraryJSONSchema, compone
 	for (const m of program.matchAll(/^\s*(\w+)\s*=\s*(?:Query|Mutation)\(\s*["']([^"']+)["']/gm)) {
 		if (!TOOL_NAMES.includes(m[2])) problems.push(`${m[1]}: unknown tool "${m[2]}". Tools: ${TOOL_NAMES.join(", ")}`);
 	}
+	problems.push(...wiringProblems(program));
 	const hasRoot = /^\s*root\s*=\s*Surface\(/m.test(program);
 	if (!hasRoot) problems.push("There must be a root = Surface(title, subtitle, [blocks]) statement.");
 	const fatal = !result.root ? "nothing rendered" : !hasRoot ? "no root" : null;
 	return { program, problems: problems.slice(0, 8), fatal };
+}
+
+/**
+ * Blocks the screen never shows (seen from the model: a CardGrid defined but left out of root, and root listing a
+ * Query, which is data, so the screen was one line of text). Both are worth the one retry.
+ */
+export function wiringProblems(program: string): string[] {
+	const stmts = [...program.matchAll(/^\s*([A-Za-z_]\w*)\s*=\s*([A-Z]\w*)\(/gm)].map((m) => ({ name: m[1], kind: m[2] }));
+	const data = new Set(stmts.filter((x) => x.kind === "Query" || x.kind === "Mutation").map((x) => x.name));
+	const out: string[] = [];
+	const kids = program.match(/^\s*root\s*=\s*Surface\(.*\[([^\]]*)\]\s*\)\s*$/m)?.[1].split(",").map((k) => k.trim()) ?? [];
+	for (const k of kids) if (data.has(k)) out.push(`root: "${k}" is a Query (data), not a block. List the component statement that shows its results.`);
+	for (const x of stmts) {
+		if (x.name === "root" || data.has(x.name)) continue;
+		const rest = program.replace(new RegExp(`^\\s*${x.name}\\s*=.*$`, "m"), "");
+		if (!new RegExp(`(?<![.$\\w])${x.name}\\b`).test(rest)) out.push(`${x.name}: defined but never shown. Put it in root's blocks (or inside another block), or delete it.`);
+	}
+	return out;
 }
 
 /**

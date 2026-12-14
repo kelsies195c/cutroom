@@ -4,6 +4,18 @@ import { type LibraryJSONSchema, mergeStatements } from "@openuidev/lang-core";
 import { completeStatements, extractProgram, guardProgram, STREAM_ERROR } from "./program";
 
 export class RetryableError extends Error {}
+/** The model answered in prose instead of a screen. */
+class ProseError extends RetryableError {
+	constructor(readonly prose: string) {
+		super("The reply had no openui-lang statements.");
+	}
+}
+
+/** Twice prose (seen on requests Cutroom can't do, like color grading): show the model's own words as a Note. */
+export function proseScreen(prose: string): string {
+	const text = prose.replace(/[`*#_>]/g, "").replace(/\s+/g, " ").trim().slice(0, 320).replace(/\\/g, "").replace(/"/g, "'");
+	return `root = Surface("No edit for this one", "Cutroom answered in words; the timeline is unchanged", [note])\nnote = Note("${text}", "info")`;
+}
 
 export type GenerateOptions = {
 	question: string;
@@ -58,6 +70,7 @@ export async function generate(o: GenerateOptions): Promise<GenerateResult> {
 			if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
 			if (raw.includes(STREAM_ERROR)) throw new RetryableError(raw.includes(`${STREAM_ERROR}timeout`) ? "The model took too long to answer." : "The model stopped in the middle of its reply.");
 			const patch = extractProgram(raw);
+			if (!patch.trim() && !base && raw.trim()) throw new ProseError(raw);
 			const program = base ? safeMerge(base, patch) : patch;
 			const g = guardProgram(program, o.schema, o.componentNames);
 			if (g.fatal) throw new RetryableError(g.problems.join("\n") || g.fatal);
@@ -76,8 +89,13 @@ export async function generate(o: GenerateOptions): Promise<GenerateResult> {
 	} catch (err) {
 		if (o.signal?.aborted || !(err instanceof RetryableError)) throw err;
 		o.onRetry?.(err.message);
-		const second = await attempt(err.message);
-		return { ...second, retried: true, ms: Date.now() - t0 };
+		try {
+			const second = await attempt(err.message);
+			return { ...second, retried: true, ms: Date.now() - t0 };
+		} catch (again) {
+			if (again instanceof ProseError && err instanceof ProseError) return { program: proseScreen(again.prose), problems: [], retried: true, ms: Date.now() - t0 };
+			throw again;
+		}
 	}
 	if (!first.problems.length) return { ...first, retried: false, ms: Date.now() - t0 };
 	// The screen renders, but parts were dropped: self-heal once with the parser's messages and hints.
