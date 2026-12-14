@@ -1,0 +1,1289 @@
+{
+	"date": "2026-12-14T01:15:04.789Z",
+	"base": "http://localhost:3471",
+	"sampleTimeline": {
+		"main": 1,
+		"mainSec": 228,
+		"canvas": "1280x720",
+		"markers": 0,
+		"clips": 0
+	},
+	"results": [
+		{
+			"n": 1,
+			"request": "Cut the first 10 seconds",
+			"kind": "edit",
+			"expect": [
+				"edit.remove"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1593,
+			"retried": false,
+			"title": "Cut the first 10 seconds",
+			"summary": "Removed 10s from the start of the timeline",
+			"tools": [
+				"edit.remove"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"Slider",
+				"Waveform",
+				"BeforeAfter"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 218,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"mainSec"
+			],
+			"dock": {
+				"title": "Cut the first 10 seconds",
+				"summary": "Removed 10s from the start of the timeline",
+				"controls": 3,
+				"players": 0,
+				"empty": false,
+				"chars": 96
+			},
+			"pageErrors": [],
+			"shot": "shots/01.jpg",
+			"program": "root = Surface(\"Cut the first 10 seconds\", \"Removed 10s from the start of the timeline\", [stats, slider, wave, beforeAfter])\n$secs = 10\n$back = []\nrm = Query(\"edit.remove\", {range: {first: $secs}, keep: $back}, {cuts: [], count: 0, savedSec: 0, beforeSec: 0, afterSec: 0, clip: {}, summary: \"\"})\nstats = Row([Stat(\"Removed\", rm.savedSec, \"s\"), Stat(\"Now\", rm.afterSec, \"s\")])\nslider = Slider(\"Cut first X seconds\", $secs, 0, 30, 1, \"s\")\nwave = Waveform(rm.clip)\nbeforeAfter = BeforeAfter(\"after\")"
+		},
+		{
+			"n": 2,
+			"request": "Remove every um and uh",
+			"kind": "edit",
+			"expect": [
+				"edit.remove"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1125,
+			"retried": false,
+			"title": "Remove ums and uhs",
+			"summary": "Removed 0 filler words and 5 hesitations · 2.2s · 3:45 left",
+			"tools": [
+				"edit.remove"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"Waveform",
+				"Section",
+				"ChipList"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 6,
+				"mainSec": 225.8,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "Remove ums and uhs",
+				"summary": "Removed 0 filler words and 5 hesitations · 2.2s · 3:45 left",
+				"controls": 5,
+				"players": 0,
+				"empty": false,
+				"chars": 211
+			},
+			"pageErrors": [],
+			"shot": "shots/02.jpg",
+			"program": "root = Surface(\"Remove ums and uhs\", rm.summary, [stats, wave, parts])\n$back = []\nrm = Query(\"edit.remove\", {fillers: true, keep: $back}, {cuts: [], count: 0, savedSec: 0, beforeSec: 0, afterSec: 0, clip: {}, summary: \"\"})\nstats = Row([Stat(\"Removed\", rm.savedSec, \"s\"), Stat(\"Now\", rm.afterSec, \"s\")])\nwave = Waveform(rm.clip)\nparts = Section(\"Removed fillers\", [ChipList(rm.cuts, $back, \"Tap to restore\")])"
+		},
+		{
+			"n": 3,
+			"request": "Only tighten the last minute",
+			"kind": "edit",
+			"expect": [
+				"edit.tighten"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1617,
+			"retried": false,
+			"title": "Tighten the last minute",
+			"summary": "Cut 1 of 1 pauses in 3:00–3:48 · 1.7s saved",
+			"tools": [
+				"edit.tighten"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"Dial",
+				"Waveform",
+				"ChipList",
+				"Section"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 226.3,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"mainSec"
+			],
+			"dock": {
+				"title": "Tighten the last minute",
+				"summary": "Cut 1 of 1 pauses in 3:00–3:48 · 1.7s saved",
+				"controls": 2,
+				"players": 0,
+				"empty": false,
+				"chars": 121
+			},
+			"pageErrors": [],
+			"shot": "shots/03.jpg",
+			"program": "root = Surface(\"Tighten the last minute\", cut.summary, [stats, knobs, cutsSec])\n$minGap = 0.6\n$restored = []\ncut = Query(\"edit.tighten\", {range: {from: 180, to: 228}, minGap: $minGap, keep: $restored}, {cuts: [], count: 0, savedSec: 0, afterSec: 0, range: {from: 0, to: 0}, clip: {}, summary: \"\"})\nstats = Row([Stat(\"Saved\", cut.savedSec, \"s\"), Stat(\"Cuts\", cut.count), Stat(\"Now\", cut.afterSec, \"s\")])\nknobs = Row([Dial(\"Cut pauses longer than\", $minGap, 0.2, 2, 0.1, \"s\")])\nwave = Waveform(cut.clip)\nchips = ChipList(cut.cuts, $restored, \"Tap a cut to put it back\")\ncutsSec = Section(\"Cuts\", [wave, chips])"
+		},
+		{
+			"n": 4,
+			"request": "Be ruthless: cut every pause longer than a third of a second",
+			"kind": "edit",
+			"expect": [
+				"edit.tighten"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1463,
+			"retried": false,
+			"title": "Ruthless cut pauses",
+			"summary": "Cut 6 of 6 pauses in 0:00–3:48 · 10.6s saved",
+			"tools": [
+				"edit.tighten"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"Dial",
+				"Waveform",
+				"ChipList"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 6,
+				"mainSec": 217.4,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "Ruthless cut pauses",
+				"summary": "Cut 6 of 6 pauses in 0:00–3:48 · 10.6s saved",
+				"controls": 7,
+				"players": 0,
+				"empty": false,
+				"chars": 182
+			},
+			"pageErrors": [],
+			"shot": "shots/04.jpg",
+			"program": "root = Surface(\"Ruthless cut pauses\", cut.summary, [stats, knob, wave, cutsList])\n$minGap = 0.3\n$restored = []\ncut = Query(\"edit.tighten\", {range: \"all\", minGap: $minGap, keep: $restored}, {cuts: [], savedSec: 0, beforeSec: 0, afterSec: 0, clip: {}, summary: \"\"})\nstats = Row([Stat(\"Saved\", cut.savedSec, \"s\"), Stat(\"Cuts\", cut.count), Stat(\"Now\", cut.afterSec, \"s\")])\nknob = Dial(\"Cut pauses longer than\", $minGap, 0.1, 2, 0.1, \"s\")\nwave = Waveform(cut.clip)\ncutsList = ChipList(cut.cuts, $restored, \"Tap to restore a cut\")"
+		},
+		{
+			"n": 5,
+			"request": "Make a square 15-second clip for Instagram",
+			"kind": "edit",
+			"expect": [
+				"edit.storyboard"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 2020,
+			"retried": false,
+			"title": "15-second Instagram clip",
+			"summary": "3 shots · 15.0s of 15s · 1:1",
+			"tools": [
+				"teaser.shots",
+				"edit.storyboard"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Segmented",
+				"BeforeAfter",
+				"Progress",
+				"SortableList",
+				"Each",
+				"Card",
+				"Player",
+				"Stack",
+				"Text",
+				"TrimStrip"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 3,
+				"mainSec": 15,
+				"canvas": "1280x1280",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec",
+				"canvas"
+			],
+			"dock": {
+				"title": "15-second Instagram clip",
+				"summary": "3 shots · 15.0s of 15s · 1:1",
+				"controls": 17,
+				"players": 3,
+				"empty": false,
+				"chars": 405
+			},
+			"pageErrors": [],
+			"shot": "shots/05.jpg",
+			"program": "root = Surface(\"15-second Instagram clip\", sb.summary, [controls, length, board])\n$aspect = \"1:1\"\n$order = []\n$trims = {}\n$view = \"after\"\npicks = Query(\"teaser.shots\", {seconds: 15, pick: [{id: 0, title: \"NASA scientist\"}, {id: 6, title: \"Bennu time capsule\"}, {id: 12, title: \"Carbon-rich asteroid\"}, {id: 18, title: \"Pristine samples\"}]}, {shots: [], ids: [], totalSec: 0, summary: \"\"})\nsb = Query(\"edit.storyboard\", {shots: picks.shots, order: $order, trims: $trims, aspect: $aspect, target: 15}, {shots: [], totalSec: 0, summary: \"\"})\ncontrols = Row([Segmented([\"16:9\", \"9:16\", \"1:1\"], $aspect, \"Aspect\"), BeforeAfter($view)])\nlength = Progress(sb.totalSec, 15, \"Clip length\")\nboard = SortableList(@Each(picks.shots, \"s\", Card([Row([Player(s, null, \"hover\"), Stack([Text(s.label, \"lead\"), TrimStrip(s, $trims, 2)], \"sm\")])], s.label)), $order, picks.ids)"
+		},
+		{
+			"n": 6,
+			"request": "Make a 60-second highlight reel in widescreen",
+			"kind": "edit",
+			"expect": [
+				"edit.storyboard"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 2010,
+			"retried": false,
+			"title": "60-second highlight",
+			"summary": "12 shots · 60.0s of 60s · 16:9",
+			"tools": [
+				"teaser.shots",
+				"edit.storyboard"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Segmented",
+				"Progress",
+				"SortableList",
+				"Each",
+				"Card",
+				"Player",
+				"Stack",
+				"Text",
+				"TrimStrip"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 12,
+				"mainSec": 60,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "60-second highlight",
+				"summary": "12 shots · 60.0s of 60s · 16:9",
+				"controls": 51,
+				"players": 12,
+				"empty": false,
+				"chars": 1319
+			},
+			"pageErrors": [],
+			"shot": "shots/06.jpg",
+			"program": "root = Surface(\"60-second highlight\", sb.summary, [controls, length, board])\n$aspect = \"16:9\"\n$order = []\n$trims = {}\npicks = Query(\"teaser.shots\", {seconds: 60}, {shots: [], ids: [], totalSec: 0, summary: \"\"})\nsb = Query(\"edit.storyboard\", {shots: picks.shots, order: $order, trims: $trims, aspect: $aspect, target: 60}, {shots: [], totalSec: 0, summary: \"\"})\ncontrols = Row([Segmented([\"16:9\", \"9:16\", \"1:1\"], $aspect, \"Aspect\")])\nlength = Progress(sb.totalSec, 60, \"Reel length\")\nboard = SortableList(@Each(picks.shots, \"s\", Card([Row([Player(s, null, \"hover\"), Stack([Text(s.label, \"lead\"), TrimStrip(s, $trims, 2)], \"sm\")])], s.label)), $order, picks.ids)"
+		},
+		{
+			"n": 7,
+			"request": "Find where he talks about bringing the sample back to Earth and make clips",
+			"kind": "edit",
+			"expect": [
+				"edit.clips"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1652,
+			"retried": false,
+			"title": "Clips: Bring sample back",
+			"summary": "2 clips on a Clips track · 20.2s",
+			"tools": [
+				"transcript.search",
+				"edit.clips"
+			],
+			"components": [
+				"Surface",
+				"Text",
+				"CardGrid",
+				"Each",
+				"Pick",
+				"Card",
+				"Player",
+				"Tag",
+				"Button",
+				"Set"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 2
+			},
+			"changed": [
+				"clips"
+			],
+			"dock": {
+				"title": "Clips: Bring sample back",
+				"summary": "2 clips on a Clips track · 20.2s",
+				"controls": 5,
+				"players": 2,
+				"empty": false,
+				"chars": 403
+			},
+			"pageErrors": [],
+			"shot": "shots/07.jpg",
+			"program": "root = Surface(\"Clips: Bring sample back\", clips.summary, [found, grid, all])\n$picked = [\"all\"]\nm = Query(\"transcript.search\", {query: \"bring the sample back to Earth\"}, {moments: [], ids: [], count: 0, summary: \"\"})\nclips = Query(\"edit.clips\", {ids: $picked}, {count: 0, totalSec: 0, clips: [], summary: \"\"})\nfound = Text(m.summary, \"muted\")\ngrid = CardGrid(@Each(m.moments, \"x\", Pick(x.id, $picked, [Card([Player(x, null, \"hover\", x.timeLabel), Text(x.quote, \"lead\"), Tag(x.durationLabel)])], m.ids)), 2)\nall = Button(\"Make all clips\", @Set($picked, m.ids), \"primary\")"
+		},
+		{
+			"n": 8,
+			"request": "Pull the three strongest quotes out as separate clips",
+			"kind": "edit",
+			"expect": [
+				"edit.clips"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1581,
+			"retried": false,
+			"title": "Strongest quotes",
+			"summary": "3 clips on a Clips track · 33.4s",
+			"tools": [
+				"transcript.search",
+				"edit.clips"
+			],
+			"components": [
+				"Surface",
+				"CardGrid",
+				"Each",
+				"Pick",
+				"Card",
+				"Player",
+				"Text",
+				"Tag",
+				"Button",
+				"Set"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 3
+			},
+			"changed": [
+				"clips"
+			],
+			"dock": {
+				"title": "Strongest quotes",
+				"summary": "3 clips on a Clips track · 33.4s",
+				"controls": 7,
+				"players": 3,
+				"empty": false,
+				"chars": 579
+			},
+			"pageErrors": [],
+			"shot": "shots/08.jpg",
+			"program": "root = Surface(\"Strongest quotes\", clips.summary, [grid, all])\n$picked = [\"all\"]\nm = Query(\"transcript.search\", {query: \"\", pick: [0, 5, 14]}, {moments: [], ids: [], count: 0, summary: \"\"})\nclips = Query(\"edit.clips\", {ids: $picked}, {count: 0, totalSec: 0, clips: [], summary: \"\"})\ngrid = CardGrid(@Each(m.moments, \"x\", Pick(x.id, $picked, [Card([Player(x, null, \"hover\", x.timeLabel), Text(x.quote, \"lead\"), Tag(x.durationLabel)])], m.ids)), 3)\nall = Button(\"Make all clips\", @Set($picked, m.ids), \"primary\")"
+		},
+		{
+			"n": 9,
+			"request": "Make chapters, but only three of them",
+			"kind": "edit",
+			"expect": [
+				"edit.chapters"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1432,
+			"retried": false,
+			"title": "YouTube chapters",
+			"summary": "3 chapters across 3:48",
+			"tools": [
+				"chapters.suggest",
+				"edit.chapters"
+			],
+			"components": [
+				"Surface",
+				"TranscriptStrip",
+				"Section",
+				"TextList",
+				"Card",
+				"Text",
+				"Button",
+				"Copy"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 3,
+				"clips": 0
+			},
+			"changed": [
+				"markers"
+			],
+			"dock": {
+				"title": "YouTube chapters",
+				"summary": "3 chapters across 3:48",
+				"controls": 28,
+				"players": 0,
+				"empty": false,
+				"chars": 789
+			},
+			"pageErrors": [],
+			"shot": "shots/09.jpg",
+			"program": "root = Surface(\"YouTube chapters\", ch.summary, [strip, titlesSec, out])\n$bounds = []\n$titles = []\nch = Query(\"chapters.suggest\", {count: 3}, {\"boundaries\":[],\"titles\":[],\"segments\":[],\"durationSec\":0,\"summary\":\"\"})\nmarks = Query(\"edit.chapters\", {boundaries: $bounds, titles: $titles}, {\"text\":\"\",\"count\":0,\"timeLabels\":[],\"valid\":false,\"problem\":\"\",\"summary\":\"\"})\nstrip = TranscriptStrip(ch.segments, $bounds, ch.boundaries)\ntitlesSec = Section(\"Titles\", [TextList($titles, ch.titles, marks.timeLabels)])\nout = Card([Text(marks.text, \"mono\"), Button(\"Copy for YouTube\", @Copy(marks.text), \"primary\")], \"Description\")"
+		},
+		{
+			"n": 10,
+			"request": "Write the YouTube description with timestamps",
+			"kind": "edit",
+			"expect": [
+				"edit.chapters"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1681,
+			"retried": false,
+			"title": "YouTube description",
+			"summary": "5 chapters · ready to paste into YouTube",
+			"tools": [
+				"chapters.suggest",
+				"edit.chapters"
+			],
+			"components": [
+				"Surface",
+				"TranscriptStrip",
+				"Section",
+				"TextList",
+				"Card",
+				"Text",
+				"Button",
+				"Copy"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 5,
+				"clips": 0
+			},
+			"changed": [
+				"markers"
+			],
+			"dock": {
+				"title": "YouTube description",
+				"summary": "5 chapters · ready to paste into YouTube",
+				"controls": 32,
+				"players": 0,
+				"empty": false,
+				"chars": 836
+			},
+			"pageErrors": [],
+			"shot": "shots/10.jpg",
+			"program": "root = Surface(\"YouTube description\", marks.summary, [strip, titlesSec, out])\n$bounds = []\n$titles = []\nch = Query(\"chapters.suggest\", {pick: [{id: 0, title: \"Introduction\"}, {id: 5, title: \"Project Scientist Role\"}, {id: 6, title: \"Bennu's Solar System History\"}, {id: 10, title: \"Why Bennu Was Chosen\"}, {id: 15, title: \"Pristine Sample Advantage\"}]}, {boundaries: [], titles: [], segments: []})\nmarks = Query(\"edit.chapters\", {boundaries: $bounds, titles: $titles}, {text: \"\", timeLabels: [], summary: \"\"})\nstrip = TranscriptStrip(ch.segments, $bounds, ch.boundaries)\ntitlesSec = Section(\"Titles\", [TextList($titles, ch.titles, marks.timeLabels)])\nout = Card([Text(marks.text, \"mono\"), Button(\"Copy for YouTube\", @Copy(marks.text), \"primary\")], \"Description\")"
+		},
+		{
+			"n": 11,
+			"request": "He explains why Bennu matters twice. Keep the better version",
+			"kind": "edit",
+			"expect": [
+				"edit.useTake"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1595,
+			"retried": false,
+			"title": "Keep best Bennu explanation",
+			"summary": "2 takes of “Bennu has recorded the history of the solar sy…” · Take 1 is the cleanest",
+			"tools": [
+				"takes.find",
+				"edit.useTake"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Each",
+				"Pick",
+				"Card",
+				"Player",
+				"Text",
+				"Tag",
+				"Note"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 2,
+				"mainSec": 181.3,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "Keep best Bennu explanation",
+				"summary": "2 takes of “Bennu has recorded the history of the solar sy…” · Take 1 is the cleanest",
+				"controls": 4,
+				"players": 2,
+				"empty": false,
+				"chars": 850
+			},
+			"pageErrors": [],
+			"shot": "shots/11.jpg",
+			"program": "root = Surface(\"Keep best Bennu explanation\", takes.summary, [players, status])\n$take = \"\"\ntakes = Query(\"takes.find\", {phrase: \"Bennu\"}, {takes: [], bestId: \"\", summary: \"\", count: 0})\nuse = Query(\"edit.useTake\", {takeId: $take, phrase: \"Bennu\"}, {takeId: \"\", label: \"\", removedSec: 0, summary: \"\"})\nplayers = Row(@Each(takes.takes, \"t\", Pick(t.id, $take, [Card([Player(t, \"takes\", \"inline\", t.label), Text(t.text, \"lead\"), Tag(t.stumbleLabel, t.tone)])], use.takeId)))\nstatus = Note(use.summary, \"success\")"
+		},
+		{
+			"n": 12,
+			"request": "Show me where the long pauses are, but don't cut anything yet",
+			"kind": "info",
+			"expect": [
+				"audio.silences",
+				"edit.tighten"
+			],
+			"pass": false,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": false
+			},
+			"error": null,
+			"ms": 1548,
+			"retried": false,
+			"title": "Find long pauses",
+			"summary": "1 pauses, 228.0s in total",
+			"tools": [
+				"audio.silences"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"Waveform",
+				"Section",
+				"Each",
+				"Card",
+				"Text",
+				"Time",
+				"Secs"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [],
+			"dock": {
+				"title": "Find long pauses",
+				"summary": "1 pauses, 228.0s in total",
+				"controls": 0,
+				"players": 0,
+				"empty": false,
+				"chars": 80
+			},
+			"pageErrors": [],
+			"shot": "shots/12.jpg",
+			"program": "root = Surface(\"Find long pauses\", silences.summary, [stats, wave, gaps])\n\n$silenceThreshold = 1.5\n$silenceMinGap = 2\n\nsilences = Query(\"audio.silences\", {minGap: $silenceMinGap, threshold: $silenceThreshold}, {\"gaps\":[],\"count\":0,\"totalSec\":0,\"summary\":\"\"})\nstats = Row([Stat(\"Pauses\", silences.count), Stat(\"Total silence\", silences.totalSec, \"s\")])\nwave = Waveform({start: 0, end: 228})  // 3:48 = 228s\ngaps = Section(\"Long pauses\", @Each(silences.gaps, \"gap\", Card([Text(@Time(gap.start) + \" – \" + @Time(gap.end), \"lead\"), Text(\"Duration: \" + @Secs(gap.dur), \"muted\")]), \"md\"))"
+		},
+		{
+			"n": 13,
+			"request": "Make a 10-second hook from the strongest line",
+			"kind": "edit",
+			"expect": [
+				"edit.storyboard"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1954,
+			"retried": false,
+			"title": "10-second hook",
+			"summary": "2 shots · 10.0s of 10s · 16:9",
+			"tools": [
+				"teaser.shots",
+				"edit.storyboard"
+			],
+			"components": [
+				"Surface",
+				"Segmented",
+				"Progress",
+				"SortableList",
+				"Each",
+				"Card",
+				"Row",
+				"Player",
+				"Text",
+				"TrimStrip"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 2,
+				"mainSec": 10,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "10-second hook",
+				"summary": "2 shots · 10.0s of 10s · 16:9",
+				"controls": 11,
+				"players": 2,
+				"empty": false,
+				"chars": 220
+			},
+			"pageErrors": [],
+			"shot": "shots/13.jpg",
+			"program": "root = Surface(\"10-second hook\", sb.summary, [controls, length, board])\n$aspect = \"16:9\"\n$order = []\n$trims = {}\npicks = Query(\"teaser.shots\", {seconds: 10, pick: [{id: 7, title: \"origin of planets and life\"}, {id: 9, title: \"time capsule of early solar system\"}, {id: 19, title: \"pristine sample to resolve contamination questions\"}]}, {shots: [], ids: [], totalSec: 0, summary: \"\"})\nsb = Query(\"edit.storyboard\", {shots: picks.shots, order: $order, trims: $trims, aspect: $aspect, target: 10}, {shots: [], totalSec: 0, summary: \"\"})\ncontrols = Segmented([\"16:9\", \"9:16\", \"1:1\"], $aspect, \"Aspect\")\nlength = Progress(sb.totalSec, 10, \"Hook length\")\nboard = SortableList(@Each(picks.shots, \"s\", Card([Row([Player(s, null, \"hover\"), Text(s.label, \"lead\")]), TrimStrip(s, $trims, 2)]), \"sm\"), $order, picks.ids)"
+		},
+		{
+			"n": 14,
+			"request": "Cut out the part where he talks about the origin of life",
+			"kind": "edit",
+			"expect": [
+				"edit.remove"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1288,
+			"retried": false,
+			"title": "Cut out origin of life",
+			"summary": "Removed 4 parts · 65.3s · 2:42 left",
+			"tools": [
+				"edit.remove"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"BeforeAfter",
+				"Waveform",
+				"Section",
+				"ChipList"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 5,
+				"mainSec": 162.7,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "Cut out origin of life",
+				"summary": "Removed 4 parts · 65.3s · 2:42 left",
+				"controls": 6,
+				"players": 0,
+				"empty": false,
+				"chars": 315
+			},
+			"pageErrors": [],
+			"shot": "shots/14.jpg",
+			"program": "root = Surface(\"Cut out origin of life\", rm.summary, [stats, wave, parts])\n$back = []\n$view = \"after\"\nrm = Query(\"edit.remove\", {ids: [7, 8, 9, 19], keep: $back}, {cuts: [], count: 0, savedSec: 0, beforeSec: 0, afterSec: 0, clip: null, summary: \"\"})\nstats = Row([Stat(\"Removed\", rm.savedSec, \"s\"), Stat(\"Now\", rm.afterSec, \"s\"), BeforeAfter($view)])\nwave = Waveform(rm.clip)\nparts = Section(\"Removed parts\", [ChipList(rm.cuts, $back, \"Tap a part to put it back\")])"
+		},
+		{
+			"n": 15,
+			"request": "Make a vertical 45-second version for TikTok",
+			"kind": "edit",
+			"expect": [
+				"edit.storyboard"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 2353,
+			"retried": false,
+			"title": "45-second TikTok",
+			"summary": "9 shots · 45.0s of 45s · 9:16",
+			"tools": [
+				"teaser.shots",
+				"edit.storyboard"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Segmented",
+				"Progress",
+				"SortableList",
+				"Each",
+				"Card",
+				"Player",
+				"Stack",
+				"Text",
+				"TrimStrip"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 9,
+				"mainSec": 45,
+				"canvas": "720x1280",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec",
+				"canvas"
+			],
+			"dock": {
+				"title": "45-second TikTok",
+				"summary": "9 shots · 45.0s of 45s · 9:16",
+				"controls": 39,
+				"players": 9,
+				"empty": false,
+				"chars": 976
+			},
+			"pageErrors": [],
+			"shot": "shots/15.jpg",
+			"program": "root = Surface(\"45-second TikTok\", sb.summary, [controls, length, board])\n$aspect = \"9:16\"\n$order = []\n$trims = {}\npicks = Query(\"teaser.shots\", {seconds: 45, pick: [{id: 0, title: \"NASA scientist\"}, {id: 6, title: \"Bennu time capsule\"}, {id: 10, title: \"Why Bennu?\"}, {id: 12, title: \"Carbon-rich asteroid\"}, {id: 18, title: \"Pristine samples\"}, {id: 19, title: \"Contamination mystery\"}]}, {shots: [], ids: [], totalSec: 0, summary: \"\"})\nsb = Query(\"edit.storyboard\", {shots: picks.shots, order: $order, trims: $trims, aspect: $aspect, target: 45}, {shots: [], totalSec: 0, targetSec: 45, overBy: 0, fits: false, summary: \"\"})\ncontrols = Row([Segmented([\"16:9\", \"9:16\", \"1:1\"], $aspect, \"Aspect\")])\nlength = Progress(sb.totalSec, 45, \"Teaser length\")\nboard = SortableList(@Each(picks.shots, \"s\", Card([Row([Player(s, null, \"hover\"), Stack([Text(s.label, \"lead\"), TrimStrip(s, $trims, 2)], \"sm\")])], s.label)), $order, picks.ids)"
+		},
+		{
+			"n": 16,
+			"request": "Find every mention of asteroids and string them into a supercut",
+			"kind": "edit",
+			"expect": [
+				"edit.storyboard",
+				"edit.clips"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1646,
+			"retried": false,
+			"title": "Asteroid supercut",
+			"summary": "1 moment about “asteroids”",
+			"tools": [
+				"transcript.search",
+				"edit.storyboard"
+			],
+			"components": [
+				"Surface",
+				"Text",
+				"SortableList",
+				"Each",
+				"Pick",
+				"Card",
+				"Player",
+				"Tag"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 53.4,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"mainSec"
+			],
+			"dock": {
+				"title": "Asteroid supercut",
+				"summary": "1 moment about “asteroids”",
+				"controls": 3,
+				"players": 1,
+				"empty": false,
+				"chars": 671
+			},
+			"pageErrors": [],
+			"shot": "shots/16.jpg",
+			"program": "root = Surface(\"Asteroid supercut\", m.summary, [found, board])\n$moved = [\"all\"]\nm = Query(\"transcript.search\", {query: \"asteroids\", pick: [10, 11, 12, 13, 14]}, {moments: [], ids: [], count: 0, summary: \"\"})\nsb = Query(\"edit.storyboard\", {shots: m.moments, order: $moved, aspect: \"16:9\", target: 60}, {shots: [], totalSec: 0, summary: \"\"})\nfound = Text(m.summary, \"muted\")\nboard = SortableList(@Each(m.moments, \"x\", Pick(x.id, $moved, [Card([Player(x, null, \"hover\", x.timeLabel), Text(x.quote, \"lead\"), Tag(x.durationLabel)])], m.ids)), $moved, m.ids)"
+		},
+		{
+			"n": 17,
+			"request": "Tighten the pauses and make chapters too",
+			"kind": "edit",
+			"expect": [
+				"edit.tighten",
+				"edit.chapters"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 2196,
+			"retried": false,
+			"title": "Tighten pauses & chapters",
+			"summary": "Cut 6 of 6 pauses in 0:00–3:48 · 10.6s saved | 6 chapters · ready to paste into YouTube",
+			"tools": [
+				"edit.tighten",
+				"edit.chapters",
+				"chapters.suggest"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"Dial",
+				"Section",
+				"Waveform",
+				"ChipList",
+				"TranscriptStrip",
+				"TextList",
+				"Card",
+				"Text"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 6,
+				"mainSec": 217.4,
+				"canvas": "1280x720",
+				"markers": 6,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec",
+				"markers"
+			],
+			"dock": {
+				"title": "Tighten pauses & chapters",
+				"summary": "Cut 6 of 6 pauses in 0:00–3:48 · 10.6s saved | 6 chapters · ready to paste into YouTube",
+				"controls": 40,
+				"players": 0,
+				"empty": false,
+				"chars": 1092
+			},
+			"pageErrors": [],
+			"shot": "shots/17.jpg",
+			"program": "root = Surface(\"Tighten pauses & chapters\", cut.summary + \" | \" + marks.summary, [stats, knobs, cuts, strip, titles, out])\n$minGap = 0.6\n$restored = []\n$bounds = []\n$titles = []\ncut = Query(\"edit.tighten\", {range: \"all\", minGap: $minGap, keep: $restored}, {cuts: [], savedSec: 0, beforeSec: 0, afterSec: 0, clip: {}, summary: \"\"})\nmarks = Query(\"edit.chapters\", {boundaries: $bounds, titles: $titles}, {text: \"\", count: 0, timeLabels: [], valid: false, summary: \"\"})\nch = Query(\"chapters.suggest\", {}, {boundaries: [], titles: [], segments: [], durationSec: 0, summary: \"\"})\nstats = Row([Stat(\"Saved\", cut.savedSec, \"s\"), Stat(\"Now\", cut.afterSec, \"s\"), Stat(\"Chapters\", marks.count)])\nknobs = Row([Dial(\"Cut pauses longer than\", $minGap, 0.2, 2, 0.1, \"s\")])\ncuts = Section(\"Cuts\", [Waveform(cut.clip), ChipList(cut.cuts, $restored, \"Tap to restore\")])\nstrip = TranscriptStrip(ch.segments, $bounds, ch.boundaries)\ntitles = Section(\"Chapter titles\", [TextList($titles, ch.titles, marks.timeLabels)])\nout = Card([Text(marks.text, \"mono\")], \"YouTube description\")"
+		},
+		{
+			"n": 18,
+			"request": "Keep only the answers about OSIRIS-REx and drop the rest",
+			"kind": "edit",
+			"expect": [
+				"edit.remove",
+				"edit.storyboard"
+			],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1573,
+			"retried": false,
+			"title": "Keep OSIRIS-REx answers",
+			"summary": "Removed 20 parts · 202.9s · 0:25 left",
+			"tools": [
+				"edit.remove"
+			],
+			"components": [
+				"Surface",
+				"Row",
+				"Stat",
+				"BeforeAfter",
+				"Waveform",
+				"Section",
+				"ChipList"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 14,
+				"mainSec": 25,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [
+				"main",
+				"mainSec"
+			],
+			"dock": {
+				"title": "Keep OSIRIS-REx answers",
+				"summary": "Removed 20 parts · 202.9s · 0:25 left",
+				"controls": 22,
+				"players": 0,
+				"empty": false,
+				"chars": 1119
+			},
+			"pageErrors": [],
+			"shot": "shots/18.jpg",
+			"program": "root = Surface(\"Keep OSIRIS-REx answers\", rm.summary, [stats, wave, parts])\n$back = []\n$view = \"after\"\nrm = Query(\"edit.remove\", {ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], keep: $back}, {cuts: [], count: 0, savedSec: 0, beforeSec: 0, afterSec: 0, clip: null, summary: \"\"})\nstats = Row([Stat(\"Removed\", rm.savedSec, \"s\"), Stat(\"Now\", rm.afterSec, \"s\"), BeforeAfter($view)])\nwave = Waveform(rm.clip)\nparts = Section(\"Removed parts\", [ChipList(rm.cuts, $back, \"Tap a part to restore\")])"
+		},
+		{
+			"n": 19,
+			"request": "Add captions in yellow",
+			"kind": "note",
+			"expect": [],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1442,
+			"retried": true,
+			"title": "No edit for this one",
+			"summary": "Cutroom answered in words; the timeline is unchanged",
+			"tools": [],
+			"components": [
+				"Surface",
+				"Note"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [],
+			"dock": {
+				"title": "No edit for this one",
+				"summary": "Cutroom answered in words; the timeline is unchanged",
+				"controls": 0,
+				"players": 0,
+				"empty": false,
+				"chars": 176
+			},
+			"pageErrors": [],
+			"shot": "shots/19.jpg",
+			"program": "root = Surface(\"No edit for this one\", \"Cutroom answered in words; the timeline is unchanged\", [note])\nnote = Note(\"Note('Cutroom doesn't add captions or visual effects like yellow text. Use edit.remove, edit.useTake, edit.chapters, or edit.clips to edit the timeline — not styling.', 'warn')\", \"info\")"
+		},
+		{
+			"n": 20,
+			"request": "Make the colors warmer and brighter",
+			"kind": "note",
+			"expect": [],
+			"pass": true,
+			"checks": {
+				"screen": true,
+				"noErrors": true,
+				"tool": true,
+				"timeline": true,
+				"notEmpty": true,
+				"controls": true
+			},
+			"error": null,
+			"ms": 1386,
+			"retried": true,
+			"title": "No edit for this one",
+			"summary": "Cutroom answered in words; the timeline is unchanged",
+			"tools": [],
+			"components": [
+				"Surface",
+				"Note"
+			],
+			"before": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"after": {
+				"main": 1,
+				"mainSec": 228,
+				"canvas": "1280x720",
+				"markers": 0,
+				"clips": 0
+			},
+			"changed": [],
+			"dock": {
+				"title": "No edit for this one",
+				"summary": "Cutroom answered in words; the timeline is unchanged",
+				"controls": 0,
+				"players": 0,
+				"empty": false,
+				"chars": 243
+			},
+			"pageErrors": [],
+			"shot": "shots/20.jpg",
+			"program": "root = Surface(\"No edit for this one\", \"Cutroom answered in words; the timeline is unchanged\", [note])\nnote = Note(\"Surface('Warm up the colors', 'Adjust brightness and color temperature for a warmer look', [Note('Cutroom edits video cuts and structure — not color grading. Try tightening pauses, removing fillers, or making a teaser clip instead.', 'warn')])\", \"info\")"
+		}
+	]
+}
