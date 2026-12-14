@@ -6,8 +6,10 @@ import {
 	assembleStoryboard,
 	type Aspect,
 	chaptersText,
+	complementOf,
 	composePlan,
 	detectSilences,
+	findFillers,
 	fmtSecs,
 	fmtTime,
 	type Gap,
@@ -25,6 +27,7 @@ import {
 	seqDuration,
 	type Shot,
 	shotsFromIds,
+	spanToSource,
 	suggestChapters,
 	toSource,
 	type TakeGroup,
@@ -67,6 +70,7 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 	const momentCache = new Map<string, Moment & { assetId: string }>();
 	let takeGroups: (TakeGroup & { assetId: string })[] = [];
 	let chapterSuggestion: { boundaries: number[]; titles: string[] } | null = null;
+	let searching: Promise<unknown> | null = null;
 	const titleAt = new Map<number, string>();
 	let landing: ReturnType<typeof setTimeout> | null = null;
 	const landDelay = opts.landDelayMs ?? 380;
@@ -153,6 +157,28 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 		end: r.end,
 	});
 
+	async function search(query: unknown, pick: unknown, limit: unknown) {
+		const segs = await baseSegs();
+		const ids = nums(pick);
+		const found = ids.length ? momentsFromIds(segs, ids) : searchSegments(segs, String(query ?? ""), { limit: num(limit, 6) });
+		momentCache.clear();
+		const moments = found.map((m) => {
+			// Moments are in source time of the file their first segment belongs to.
+			const seg = segs.find((s) => s.id === m.segIds[0])!;
+			const at = toTimeline(port.base().seq, seg.assetId, m.start) ?? seg.tStart;
+			const full = { ...m, assetId: seg.assetId, timeLabel: fmtTime(at), durationLabel: fmtSecs(m.end - m.start) };
+			momentCache.set(m.id, full);
+			return full;
+		});
+		const q = String(query ?? "").trim();
+		return {
+			moments,
+			ids: moments.map((m) => m.id),
+			count: moments.length,
+			summary: moments.length ? `${moments.length} moment${moments.length > 1 ? "s" : ""} about “${q}”` : `Nothing about “${q}” in the transcript`,
+		};
+	}
+
 	const tools: Record<string, (args: Args) => Promise<unknown>> = {
 		"transcript.segments": async ({ range }) => {
 			const r = await resolveRange(range);
@@ -165,26 +191,10 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			};
 		},
 
-		"transcript.search": async ({ query, pick, limit }) => {
-			const segs = await baseSegs();
-			const ids = nums(pick);
-			const found = ids.length ? momentsFromIds(segs, ids) : searchSegments(segs, String(query ?? ""), { limit: num(limit, 6) });
-			momentCache.clear();
-			const moments = found.map((m) => {
-				// Moments are in source time of the file their first segment belongs to.
-				const seg = segs.find((s) => s.id === m.segIds[0])!;
-				const at = toTimeline(port.base().seq, seg.assetId, m.start) ?? seg.tStart;
-				const full = { ...m, assetId: seg.assetId, timeLabel: fmtTime(at), durationLabel: fmtSecs(m.end - m.start) };
-				momentCache.set(m.id, full);
-				return full;
-			});
-			const q = String(query ?? "").trim();
-			return {
-				moments,
-				ids: moments.map((m) => m.id),
-				count: moments.length,
-				summary: moments.length ? `${moments.length} moment${moments.length > 1 ? "s" : ""} about “${q}”` : `Nothing about “${q}” in the transcript`,
-			};
+		"transcript.search": ({ query, pick, limit }) => {
+			// edit.clips on the same screen may ask for "all" before this has finished: it waits for it
+			searching = search(query, pick, limit);
+			return searching;
 		},
 
 		"audio.silences": async ({ minGap, threshold, range }) => {
@@ -311,6 +321,81 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 			};
 		},
 
+		"edit.remove": async ({ ids, ranges, range, fillers, invert, keep }) => {
+			const { seq, primary } = port.base();
+			const segs = await baseSegs();
+			const dur = seqDuration(seq);
+			// what the request names, as source ranges: transcript lines, timeline spans, or a range ({first: 10})
+			const named: { src: Range[]; text: string }[] = [];
+			for (const id of nums(ids)) {
+				const sg = segs.find((x) => x.id === id);
+				if (sg) named.push({ src: [{ assetId: sg.assetId, start: sg.start, end: sg.end }], text: sg.text });
+			}
+			const spans = Array.isArray(ranges) ? (ranges as { from?: unknown; to?: unknown }[]) : [];
+			if (range !== undefined && range !== "all") spans.push(await resolveRange(range));
+			for (const sp of spans) {
+				const from = Math.max(0, num(sp?.from, Number.NaN));
+				const to = Math.min(dur, num(sp?.to, Number.NaN));
+				if (Number.isFinite(from) && Number.isFinite(to) && to > from) named.push({ src: spanToSource(seq, from, to), text: "" });
+			}
+			type Part = { src: Range; text: string; kind: string };
+			let parts: Part[] = [];
+			if (invert) {
+				// keep only what was named; everything else goes
+				const kept = named.flatMap((n) => n.src);
+				parts = kept.length ? complementOf(seq, kept).map((src) => ({ src, text: "", kind: "part" })) : [];
+			} else parts = named.flatMap((n) => n.src.map((src) => ({ src, text: n.text, kind: "part" })));
+			if (fillers) {
+				for (const id of [...new Set(segs.map((x) => x.assetId))]) {
+					const own = segs.filter((x) => x.assetId === id);
+					for (const f of findFillers(own)) parts.push({ src: { assetId: id, start: f.start, end: f.end }, text: f.word ? `“${f.word}”` : "hesitation", kind: f.kind });
+				}
+			}
+			const restored = new Set(strs(keep));
+			const cuts = parts
+				.map((p) => ({ ...p, t: toTimeline(seq, p.src.assetId, p.src.start) ?? 0 }))
+				.sort((a, b2) => a.t - b2.t)
+				.map((p, i) => {
+					const d = round2(p.src.end - p.src.start);
+					const quote = p.text.length > 34 ? `${p.text.slice(0, 32)}…` : p.text;
+					return {
+						id: `r${i + 1}`,
+						label: `${fmtTime(p.t)} · ${quote ? `${quote} · ` : ""}${fmtSecs(d)}`,
+						text: p.text,
+						kind: p.kind,
+						start: p.src.start,
+						end: p.src.end,
+						assetId: p.src.assetId,
+						tStart: round2(p.t),
+						dur: d,
+						timeLabel: fmtTime(p.t),
+						durationLabel: fmtSecs(d),
+						restored: restored.has(`r${i + 1}`),
+					};
+				});
+			const active = cuts.filter((c) => !c.restored);
+			layers = { ...layers, cuts: { ...layers.cuts, remove: active.map((c) => ({ assetId: c.assetId, start: c.start, end: c.end })) } };
+			show();
+			const savedSec = round2(active.reduce((t, c) => t + c.dur, 0));
+			const first = seq[0];
+			const nFill = active.filter((c) => c.kind === "filler").length;
+			const nHes = active.filter((c) => c.kind === "hesitation").length;
+			const what = fillers && !named.length ? `${nFill} filler word${nFill === 1 ? "" : "s"} and ${nHes} hesitation${nHes === 1 ? "" : "s"}` : `${active.length} part${active.length === 1 ? "" : "s"}`;
+			return {
+				cuts,
+				count: active.length,
+				savedSec,
+				beforeSec: round2(dur),
+				afterSec: round2(dur - savedSec),
+				clip: first ? { start: first.start, end: seq.filter((r) => r.assetId === first.assetId).reduce((m, r) => Math.max(m, r.end), first.end), assetId: first.assetId ?? primary, cuts: active.filter((c) => c.assetId === first.assetId).map((c) => ({ start: c.start, end: c.end })) } : null,
+				summary: cuts.length
+					? `Removed ${what} · ${fmtSecs(savedSec)} · ${fmtTime(dur - savedSec)} left`
+					: fillers
+						? "No filler words or hesitations found in the transcript"
+						: "Nothing matched: name the lines or the seconds to remove",
+			};
+		},
+
 		"edit.useTake": async ({ takeId, phrase }) => {
 			if (!takeGroups.length) await tools["takes.find"]({ phrase });
 			const id = typeof takeId === "string" && takeId ? takeId : (takeGroups[0]?.bestId ?? "");
@@ -331,7 +416,10 @@ export function createTools(port: EditorPort, opts: { landDelayMs?: number } = {
 		"edit.clips": async ({ ids, ranges }) => {
 			const { primary } = port.base();
 			const chosen: { range: Range; name: string }[] = [];
-			for (const id of strs(ids)) {
+			// "all" = every moment the last search found (the screen starts with all of them as clips)
+			if (searching) await searching.catch(() => {});
+			const wanted = strs(ids).includes("all") ? [...momentCache.keys()] : strs(ids);
+			for (const id of wanted) {
 				const m = momentCache.get(id);
 				if (m) chosen.push({ range: toClip(m, primary), name: m.quote.slice(0, 40) });
 			}

@@ -119,6 +119,31 @@ export const TOOL_SPECS: ToolSpec[] = [
 		}),
 	},
 	{
+		name: "edit.remove",
+		description:
+			"PREVIEW EDIT. Removes parts from the main track: transcript lines (ids), timeline spans (ranges), a range (\"cut the first 10 seconds\" -> range: {first: 10}), filler words and mid-sentence hesitations (fillers: true), or with invert: true everything EXCEPT the named lines/spans (\"keep only the answers about X\"). Cuts whose ids are in keep are put back.",
+		inputSchema: obj({
+			ids: arr(s("number"), "transcript segment ids from the context to remove (or to keep, with invert)"),
+			ranges: arr(obj({ from: s("number"), to: s("number") }), "timeline seconds"),
+			range: RANGE,
+			fillers: s("boolean", "remove um/uh and hesitations inside sentences"),
+			invert: s("boolean", "keep only ids/ranges, remove the rest"),
+			keep: arr(s("string"), "cut ids to put back: bind to a ChipList or Pick $state"),
+		}),
+		outputSchema: obj({
+			cuts: arr(
+				obj({ id: s("string"), label: s("string", "chip text: time · quote · length"), text: s("string"), kind: s("string", "part | filler | hesitation"), start: s("number"), end: s("number"), timeLabel: s("string"), durationLabel: s("string"), restored: s("boolean") }),
+				"each removed part; also a clip for Player",
+			),
+			count: s("number"),
+			savedSec: s("number"),
+			beforeSec: s("number"),
+			afterSec: s("number"),
+			clip: s("object", "the whole timeline with the cuts, for Waveform"),
+			summary: SUMMARY,
+		}),
+	},
+	{
 		name: "edit.useTake",
 		description: "PREVIEW EDIT. Keeps one take of a repeated line and cuts the other takes, so the chosen take plays in place. Empty takeId = the best take.",
 		inputSchema: obj({ takeId: s("string", "bind to a $state set by Pick"), phrase: s("string", "same phrase as takes.find") }),
@@ -127,7 +152,7 @@ export const TOOL_SPECS: ToolSpec[] = [
 	{
 		name: "edit.clips",
 		description: "PREVIEW EDIT. Puts the chosen moments as clips on a new \"Clips\" track, aligned with where they happen.",
-		inputSchema: obj({ ids: arr(s("string"), "moment ids from transcript.search, bind to a Pick $state"), ranges: arr(CLIP, "or explicit clips") }),
+		inputSchema: obj({ ids: arr(s("string"), "moment ids from transcript.search, bind to a Pick $state; [\"all\"] = every moment found"), ranges: arr(CLIP, "or explicit clips") }),
 		outputSchema: obj({ count: s("number"), totalSec: s("number"), clips: arr(CLIP), summary: SUMMARY }),
 	},
 	{

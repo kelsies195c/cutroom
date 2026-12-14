@@ -146,7 +146,7 @@ export const COMPONENT_DEFS = {
 	},
 	Pick: {
 		description:
-			"Makes its children selectable. Clicking writes value into the $state: a string $state holds one choice, a string-array $state toggles membership. Selected items get an accent ring. fallback = the value shown as selected while a string $state is still empty (e.g. the tool's own choice).",
+			"Makes its children selectable. Clicking writes value into the $state: a string $state holds one choice, a string-array $state toggles membership. Selected items get an accent ring. fallback = the value shown as selected while a string $state is still empty (e.g. the tool's own choice); for an array $state that starts as [\"all\"], fallback = the list of every value (e.g. m.ids), so all start selected.",
 		props: z.object({ value: z.any(), selected: reactive(z.any()), children: nodes, fallback: z.any().optional() }),
 	},
 	SortableList: {

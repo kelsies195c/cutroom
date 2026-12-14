@@ -468,12 +468,14 @@ export function PickView({ props, renderNode }: R) {
 	const cur = field.value;
 	const isArr = Array.isArray(cur);
 	const empty = cur == null || cur === "" || (isArr && !(cur as unknown[]).length);
-	const on = isArr ? (cur as unknown[]).map(String).includes(value) : cur != null && String(cur) === value;
+	// multi-select ["all"]: every card is on until the first click, which turns it into the full list (fallback) minus one
+	const all = isArr && (cur as unknown[]).map(String).includes("all");
+	const on = isArr ? all || (cur as unknown[]).map(String).includes(value) : cur != null && String(cur) === value;
 	const fallbackOn = !isArr && empty && props.fallback != null && String(props.fallback) === value;
 	const toggle = () => {
 		if (isArr) {
-			const list = (cur as unknown[]).map(String);
-			field.setValue(on ? list.filter((x) => x !== value) : [...list, value]);
+			const list = all ? (Array.isArray(props.fallback) ? props.fallback.map(String) : []) : (cur as unknown[]).map(String);
+			field.setValue(on ? list.filter((x: string) => x !== value) : [...list, value]);
 		} else field.setValue(value);
 	};
 	return (

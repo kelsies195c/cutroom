@@ -1,4 +1,4 @@
-// The system prompt, generated from the component library and the tool specs, plus worked examples of four
+// The system prompt, generated from the component library and the tool specs, plus worked examples of six
 // DIFFERENT screens and the rules. Built on the server (no React views needed: the library is data).
 
 import { createLibrary, defineComponent } from "@openuidev/lang-core";
@@ -45,14 +45,23 @@ titlesSec = Section("Titles", [TextList($titles, ch.titles, marks.timeLabels)])
 copy = Button("Copy for YouTube", @Copy(marks.text), "primary")
 out = Card([Text(marks.text, "mono"), copy], "Description")`,
 
-	`Request: "find the parts about pricing and cut them into clips" (cards with a hover player, the quote and the time; click a card to make it a clip; make all)
+	`Request: "find the parts about pricing and cut them into clips" (every moment found starts as a clip; cards with a hover player, the quote and the time; click a card to drop or add it; make all)
 root = Surface("Pricing moments", clips.summary, [found, grid, all])
-$picked = []
+$picked = ["all"]
 m = Query("transcript.search", {query: "pricing", pick: [3, 7]}, {moments: [], ids: [], count: 0, summary: ""})
 clips = Query("edit.clips", {ids: $picked}, {count: 0, totalSec: 0, clips: [], summary: ""})
 found = Text(m.summary, "muted")
-grid = CardGrid(@Each(m.moments, "x", Pick(x.id, $picked, [Card([Player(x, null, "hover", x.timeLabel), Text(x.quote, "lead"), Tag(x.durationLabel)])])), 2)
+grid = CardGrid(@Each(m.moments, "x", Pick(x.id, $picked, [Card([Player(x, null, "hover", x.timeLabel), Text(x.quote, "lead"), Tag(x.durationLabel)])], m.ids)), 2)
 all = Button("Make all clips", @Set($picked, m.ids), "primary")`,
+
+	`Request: "cut out the part where I talk about the weather" (the lines are removed from the timeline at once; each removed part is a card you can hear and put back; length before and after)
+root = Surface("Weather talk removed", rm.summary, [stats, wave, parts])
+$back = []
+$view = "after"
+rm = Query("edit.remove", {ids: [6, 7, 8], keep: $back}, {cuts: [], count: 0, savedSec: 0, beforeSec: 0, afterSec: 0, clip: null, summary: ""})
+stats = Row([Stat("Removed", rm.savedSec, "s"), Stat("Now", rm.afterSec, "s"), BeforeAfter($view)])
+wave = Waveform(rm.clip)
+parts = Section("Removed parts", [ChipList(rm.cuts, $back, "Tap a part to put it back")])`,
 
 	`Request: "make a 30-second vertical teaser" (compact storyboard cards, player beside quote and trim, that land on the timeline one by one, reorder by drag, trim each shot, length against the target, aspect switch)
 root = Surface("30-second teaser", sb.summary, [controls, length, board])
@@ -75,10 +84,12 @@ const RULES = [
 	"You never see tool results. Never type times, durations, counts or quotes as literals; bind tool fields (summary, savedSec, durationLabel, text, timeLabels...). The transcript in the context is ONLY for choosing tool arguments: the phrase for takes.find, the query for transcript.search, the range, and optional pick lists of segment ids or chapter starts.",
 	"Ranges: \"tighten the intro\" -> range: \"intro\"; \"this part\" / \"the selected clip\" -> range: \"selection\"; a stated span (\"the first 30 seconds\") -> {from: 0, to: 30}; otherwise \"all\".",
 	"pick: use segment ids from the context transcript when you can judge better than a keyword match: chapters.suggest pick [{id: segment id, title: 2-5 words}] (the [n] number in the transcript, not seconds; first at the first segment); transcript.search pick [ids] for the moments that really talk about the topic; teaser.shots pick [ids] for the strongest 5-7 lines in story order. Leave pick out when there is no transcript.",
-	"Find / clips requests: transcript.search, a CardGrid of @Each moments where each card is a Pick (multi-select into an array $state) holding Thumb or Player(m, null, \"hover\"), the quote and the time; edit.clips reads the $state; a Button(\"Make all clips\", @Set($picked, m.ids)).",
+	"Find / clips requests: transcript.search, a CardGrid of @Each moments where each card is a Pick (multi-select into an array $state that starts as [\"all\"], fallback m.ids) holding Thumb or Player(m, null, \"hover\"), the quote and the time; edit.clips reads the $state; a Button(\"Make all clips\", @Set($picked, m.ids)).",
+	"Removing things -> edit.remove (never edit.tighten, which only cuts silent pauses): \"cut the first 10 seconds\" -> range: {first: 10}; \"remove the ums\" / fillers / stumbles -> fillers: true; \"cut the part about X\" -> ids: the segment ids about X; \"keep only the parts about X\" -> ids of those segments and invert: true. Always show ChipList(rm.cuts, $back, ...) bound to keep, so each removed part can be put back; for a stated span also a Slider bound to the seconds ($secs used in range: {first: $secs}).",
+	"Supercut / highlight reel of a topic (\"string them together\", \"montage\") -> transcript.search with pick, then edit.storyboard with shots: m.moments (they are clips), aspect \"16:9\" unless they ask for vertical or square, so the timeline becomes those moments in order; a SortableList of the moments to reorder them.",
 	"Statement style: root first, listing statement names; every block is its own statement on its own line; one line per statement; Query defaults are empty shapes. Each Query (same tool + args) only once.",
 	"Keep it tight: 3-7 blocks, Surface title 2-5 words, subtitle = the main edit's summary field, Text one short line. Players side by side in a Row when comparing; Section titles 1-3 words.",
-	"If the request is not about editing this video, return a Surface with a Note saying what Cutroom can do (tighten, best take, chapters, find moments and make clips, teasers).",
+	"If the request is not about editing this video, or asks for something no tool does (captions, color, music, effects), return a Surface with a Note saying so in one line and what Cutroom can do instead (tighten, remove parts or fillers, best take, chapters, find moments and make clips, teasers).",
 ];
 
 const EDIT_RULES = [

@@ -161,6 +161,60 @@ export function detectSilences(
 	return gaps.map((g, i) => ({ ...g, id: `g${i + 1}` }));
 }
 
+// ---------- removing parts ----------
+
+/** The source pieces under a timeline span [from, to]. */
+export function spanToSource(seq: Sequence, from: number, to: number): Range[] {
+	const out: Range[] = [];
+	for (const { from: a, to: b, range } of timelineRanges(seq)) {
+		const lo = Math.max(a, from);
+		const hi = Math.min(b, to);
+		if (hi - lo > 0.01) out.push({ assetId: range.assetId, start: round2(range.start + lo - a), end: round2(range.start + hi - a) });
+	}
+	return out;
+}
+
+/** What is left of a sequence after keeping only the given source ranges: the parts to cut, in timeline order. */
+export function complementOf(seq: Sequence, keep: Range[]): Range[] {
+	const out: Range[] = [];
+	for (const r of seq) {
+		const mine = keep.filter((k) => k.assetId === r.assetId && k.end > r.start && k.start < r.end).sort((a, b) => a.start - b.start);
+		let at = r.start;
+		for (const k of mine) {
+			if (k.start > at + 0.05) out.push({ assetId: r.assetId, start: round2(at), end: round2(k.start) });
+			at = Math.max(at, k.end);
+		}
+		if (r.end > at + 0.05) out.push({ assetId: r.assetId, start: round2(at), end: round2(r.end) });
+	}
+	return out;
+}
+
+export type Filler = { start: number; end: number; kind: "filler" | "hesitation"; word?: string };
+
+/**
+ * Filler words ("um", "uh"…) from word timings, and hesitations: a gap of at least `hesitation` seconds between two
+ * words of one sentence. Whisper often drops the "um" itself and leaves exactly that gap. Hesitations keep 80 ms of
+ * room tone on each side so the cut doesn't clip the words around it.
+ */
+export function findFillers(segs: Seg[], { hesitation = 0.45 }: { hesitation?: number } = {}): Filler[] {
+	const out: Filler[] = [];
+	for (const s of segs) {
+		const words = s.words ?? [];
+		for (let k = 0; k < words.length; k++) {
+			const w = words[k];
+			const bare = w.w.toLowerCase().replace(/[^a-z]/g, "");
+			if (FILLERS.has(bare)) {
+				out.push({ start: round2(Math.max(s.start, w.s - 0.03)), end: round2(Math.min(s.end, w.e + 0.03)), kind: "filler", word: bare });
+				continue;
+			}
+			const prev = words[k - 1];
+			// not after the end of a sentence: that pause is the speaker's, and tighten handles pauses
+			if (prev && w.s - prev.e >= hesitation && !/[.!?]["”]?$/.test(prev.w)) out.push({ start: round2(prev.e + 0.08), end: round2(w.s - 0.08), kind: "hesitation" });
+		}
+	}
+	return out.filter((f) => f.end - f.start >= 0.1).sort((a, b) => a.start - b.start);
+}
+
 // ---------- text helpers ----------
 
 const FILLERS = new Set(["um", "uh", "er", "erm", "ah", "hmm", "mm", "uhh", "umm"]);
